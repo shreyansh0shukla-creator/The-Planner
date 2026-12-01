@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F7F6F2" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="The Planner" />
+  <title>The Planner</title>
+
+  <!-- PWA Manifest & Service Worker Registration for Seamless Full-Screen Install -->
+  <link rel="manifest" href="manifest.json">
+  <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
+
+  <!-- Inline SVG App Icon & Apple Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234A7C59'/%3E%3Crect x='116' y='116' width='124' height='124' rx='28' fill='%23F7F6F2'/%3E%3Crect x='272' y='116' width='124' height='124' rx='28' fill='%23F7F6F2' fill-opacity='0.45'/%3E%3Crect x='116' y='272' width='124' height='124' rx='28' fill='%23F7F6F2' fill-opacity='0.75'/%3E%3Cpath d='M298 334l26 26 52-52' stroke='%23F7F6F2' stroke-width='28' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234A7C59'/%3E%3Crect x='116' y='116' width='124' height='124' rx='28' fill='%23F7F6F2'/%3E%3Crect x='272' y='116' width='124' height='124' rx='28' fill='%23F7F6F2' fill-opacity='0.45'/%3E%3Crect x='116' y='272' width='124' height='124' rx='28' fill='%23F7F6F2' fill-opacity='0.75'/%3E%3Cpath d='M298 334l26 26 52-52' stroke='%23F7F6F2' stroke-width='28' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Lora -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-main: #F7F6F2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EFEDE7;
+      --border-color: #E2DFD7;
+      --text-primary: #181C1A;
+      --text-secondary: #5C635E;
+      --accent: #4A7C59;
+      --accent-soft: rgba(74, 124, 89, 0.13);
+      --accent-text: #FFFFFF;
+      --danger-red: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.09);
+      --nav-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #121413;
+      --bg-card: #1B1E1D;
+      --bg-subtle: #242827;
+      --border-color: #2E3331;
+      --text-primary: #F2F0EA;
+      --text-secondary: #9CA39F;
+      --accent-soft: rgba(107, 163, 124, 0.2);
+      --danger-red: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --nav-bg: rgba(27, 30, 29, 0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    .font-serif-editor {
+      font-family: 'Lora', Georgia, serif;
+    }
+
+    .card-surface {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .subtle-surface {
+      background-color: var(--bg-subtle);
+    }
+
+    .text-muted {
+      color: var(--text-secondary);
+    }
+
+    .accent-bg {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .accent-soft-bg {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .accent-text {
+      color: var(--accent);
+    }
+
+    .accent-border {
+      border-color: var(--accent);
+    }
+
+    .red-countdown-box {
+      color: var(--danger-red);
+      background-color: var(--danger-soft);
+      border: 1px solid rgba(220, 38, 38, 0.22);
+    }
+
+    .input-clean {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1.5px solid transparent;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .input-clean:focus {
+      outline: none;
+      border-color: var(--accent);
+      background-color: var(--bg-card);
+    }
+
+    /* Binary Day Block States (Left vs Done Green Only) */
+    .day-block {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background-color: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .day-block:active {
+      transform: scale(0.9);
+    }
+
+    .day-block.state-done {
+      background-color: #2E7D4B;
+      border-color: #2E7D4B;
+      color: #FFFFFF;
+    }
+
+    .day-block.is-today {
+      box-shadow: 0 0 0 2px var(--bg-main), 0 0 0 4px var(--accent);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      background-color: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-color);
+    }
+
+    .nav-item {
+      color: var(--text-secondary);
+      transition: color 0.2s ease, transform 0.15s ease;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+
+    .nav-item:active {
+      transform: scale(0.92);
+    }
+
+    /* Smooth Tab View Animation */
+    .tab-view {
+      animation: fadeSlideUp 0.2s ease-out;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .toast-enter {
+      animation: toastPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes toastPop {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+  </style>
+</head>
+<body class="pb-24 antialiased">
+
+  <!-- Fully Editable Top Minimal App Header -->
+  <header class="sticky top-0 z-30 px-4 pt-3 pb-2.5 backdrop-blur-md border-b" style="background-color: var(--nav-bg); border-color: var(--border-color);">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 flex-1 min-w-0">
+        <div class="w-9 h-9 rounded-xl accent-bg flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5" opacity="0.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5" opacity="0.75"></rect>
+            <path d="M14 17.5l2.2 2.2 4.3-4.4"></path>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <!-- Directly Editable App Title -->
+          <input id="header-app-title" type="text" value="The Planner" onchange="saveHeaderEdits()"
+            aria-label="Edit App Name"
+            class="text-base font-bold tracking-tight leading-none bg-transparent border-b border-transparent focus:border-current focus:outline-none w-full truncate"
+            placeholder="App Title..." />
+          <!-- Directly Editable Subtitle -->
+          <input id="header-subtitle" type="text" value="Focused & Consistent" onchange="saveHeaderEdits()"
+            aria-label="Edit Subtitle"
+            class="text-[11px] font-medium text-muted mt-1 leading-none bg-transparent border-b border-transparent focus:border-current focus:outline-none w-full truncate"
+            placeholder="Add your motto..." />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="header-exam-pill" class="text-[10px] font-bold px-2.5 py-1 rounded-full accent-soft-bg">IB ACIO</span>
+        <button onclick="quickToggleTheme()" aria-label="Toggle Light or Dark Theme" class="w-9 h-9 rounded-xl subtle-surface flex items-center justify-center text-muted hover:opacity-80 active:scale-95 transition">
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-xl mx-auto px-4 pt-4">
+
+    <!-- ========================================================= -->
+    <!-- PAGE 1: COUNTDOWN BLOCKS (HOME SCREEN)                    -->
+    <!-- ========================================================= -->
+    <section id="page-blocks" class="tab-view space-y-4">
+      <!-- Editable Target Exam Card + Large Red Countdown Display -->
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex-1 min-w-0">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-muted mb-0.5">Target Exam Name (Tap to Edit)</label>
+            <input id="countdown-title" type="text" value="IB ACIO Mains Target" onchange="updateCountdownMeta()"
+              class="text-lg font-extrabold bg-transparent border-b border-dashed focus:border-solid focus:outline-none w-full py-0.5"
+              style="border-color: var(--border-color);"
+              placeholder="Enter Exam Name..." />
+          </div>
+          <button onclick="markTodayBlockDone()" class="shrink-0 text-xs font-bold px-3.5 py-2.5 rounded-xl bg-emerald-700 text-white shadow-sm active:scale-95 transition">
+            Mark Today Done
+          </button>
+        </div>
+
+        <!-- LARGE BOLD RED DAYS LEFT BANNER -->
+        <div class="red-countdown-box rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider opacity-85">Time Remaining For Exam</div>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="big-red-days-left" class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-none">90</span>
+              <span class="text-sm sm:text-base font-extrabold uppercase tracking-wide">Days Left</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <div id="stat-days-done-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-700/15 text-emerald-700 dark:text-emerald-400">0 Done</div>
+            <div id="stat-days-pct-badge" class="text-[11px] font-bold text-muted mt-1">0% Complete</div>
+          </div>
+        </div>
+
+        <!-- Editable Start & Target Dates -->
+        <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+          <div>
+            <label class="block text-[11px] font-bold text-muted mb-1">Start Date</label>
+            <input id="countdown-start" type="date" onchange="updateCountdownMeta()"
+              class="input-clean w-full text-xs font-bold px-3 py-2 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-muted mb-1">Target Exam Date</label>
+            <input id="countdown-end" type="date" onchange="updateCountdownMeta()"
+              class="input-clean w-full text-xs font-bold px-3 py-2 rounded-xl" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Binary Day Blocks Grid (Left vs Green Done Only) -->
+      <div class="card-surface rounded-2xl p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold">Daily Progress Blocks</h2>
+            <p class="text-[11px] font-medium text-muted">Tap a block as each day completes to turn it green</p>
+          </div>
+          <!-- Clean 2-State Legend -->
+          <div class="flex items-center gap-3 text-[11px] font-bold text-muted">
+            <span class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-sm border inline-block" style="border-color: var(--border-color); background: var(--bg-card);"></span>Left
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-sm inline-block" style="background-color: #2E7D4B;"></span>Done
+            </span>
+          </div>
+        </div>
+
+        <div id="blocks-grid" class="grid grid-cols-7 sm:grid-cols-10 gap-2">
+          <!-- Blocks rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 2: DAILY STUDY PLANNER (BOLD VISUAL UPGRADE)         -->
+    <!-- ========================================================= -->
+    <section id="page-daily" class="tab-view hidden space-y-4">
+      <!-- Date Navigator -->
+      <div class="card-surface rounded-2xl p-3.5 shadow-sm flex items-center justify-between">
+        <button onclick="shiftDailyDate(-1)" class="w-10 h-10 rounded-xl subtle-surface flex items-center justify-center font-bold active:scale-95 transition" aria-label="Previous Day">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+
+        <div class="text-center">
+          <div id="daily-date-label" class="text-base font-extrabold tracking-tight">Today</div>
+          <div id="daily-date-sub" class="text-xs font-bold text-muted"></div>
+        </div>
+
+        <button onclick="shiftDailyDate(1)" class="w-10 h-10 rounded-xl subtle-surface flex items-center justify-center font-bold active:scale-95 transition" aria-label="Next Day">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <!-- Bold Toolbar: Slot Count +/- and Copy Previous Day -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 card-surface rounded-xl px-3 py-1.5">
+          <span class="text-xs font-bold text-muted">Study Slots:</span>
+          <button onclick="adjustDailySlotCount(-1)" class="w-7 h-7 rounded-lg subtle-surface font-extrabold text-sm flex items-center justify-center active:scale-90">-</button>
+          <span id="daily-slot-count-badge" class="text-sm font-extrabold w-5 text-center">7</span>
+          <button onclick="adjustDailySlotCount(1)" class="w-7 h-7 rounded-lg subtle-surface font-extrabold text-sm flex items-center justify-center active:scale-90">+</button>
+        </div>
+
+        <button onclick="copyYesterdaySlots()" class="text-xs font-bold px-3.5 py-2.5 rounded-xl card-surface hover:opacity-85 active:scale-95 transition">
+          Copy Previous Day
+        </button>
+      </div>
+
+      <!-- Bold Study Slots Container -->
+      <div id="daily-slots-container" class="space-y-3">
+        <!-- Study slots rendered dynamically with bold typography -->
+      </div>
+
+      <!-- Bold Today's Study Progress Bar -->
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3 border-2" style="border-color: var(--border-color);">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold">Today's Study Progress</h3>
+            <p id="daily-progress-subtext" class="text-xs font-bold text-muted mt-0.5">0h 0m / 0h 0m completed</p>
+          </div>
+          <span id="daily-progress-pct" class="text-base font-extrabold px-3 py-1 rounded-xl accent-soft-bg">0%</span>
+        </div>
+
+        <div class="w-full h-3.5 rounded-full subtle-surface overflow-hidden">
+          <div id="daily-progress-bar" class="h-full rounded-full accent-bg transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs font-bold text-muted pt-0.5">
+          <span id="daily-slots-done-text">0 of 7 slots done</span>
+          <span id="daily-goal-compare">Daily Goal: 6h</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 3: EXAM-SPECIFIC PRACTICE HUB                        -->
+    <!-- ========================================================= -->
+    <section id="page-practice" class="tab-view hidden space-y-4">
+      <!-- Top Switcher so user can access Descriptive Writing OR Speed Calculation Box anytime -->
+      <div class="flex items-center justify-between gap-2 card-surface rounded-2xl p-2">
+        <button onclick="switchPracticeArena('descriptive')" id="arena-btn-descriptive" class="flex-1 text-xs font-bold py-2 px-3 rounded-xl transition">
+          Mains Writing (IB / UPSC)
+        </button>
+        <button onclick="switchPracticeArena('quant')" id="arena-btn-quant" class="flex-1 text-xs font-bold py-2 px-3 rounded-xl transition">
+          Speed Calculation Box
+        </button>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- ARENA A: IB / UPSC MAINS DESCRIPTIVE WRITING            -->
+      <!-- ======================================================= -->
+      <div id="arena-descriptive" class="space-y-4">
+        <!-- READY-TO-COPY DAILY AI PRACTICE PROMPT CARD -->
+        <div class="card-surface rounded-2xl p-4 shadow-sm space-y-2.5 border-l-4" style="border-left-color: var(--accent);">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md accent-soft-bg">Daily Question Generator</span>
+              <h3 class="text-sm font-bold mt-1">Copy Prompt for Daily Essay, Precis & Passage</h3>
+            </div>
+            <button onclick="copyDailyAiPrompt()" class="shrink-0 text-xs font-bold px-3.5 py-2 rounded-xl accent-bg shadow-sm active:scale-95 transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy Prompt
+            </button>
+          </div>
+          <div id="daily-ai-prompt-text" class="subtle-surface rounded-xl p-3 text-[11px] font-medium leading-relaxed text-muted select-all">
+            Generate today's fresh IB ACIO Tier-2 Descriptive Exam practice set based on current affairs & national security: (1) One 400-word Essay topic with 5 key structural bullet points, (2) One unseen ~300-word analytical passage to summarize into a 100-word Precis along with a suitable title and model precis, and (3) One Reading Comprehension passage (~200 words) followed by 5 analytical 2-mark questions and concise answers.
+          </div>
+        </div>
+
+        <!-- Daily Refreshing IB Mains Tip Card -->
+        <div class="card-surface rounded-2xl p-3.5 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span id="ib-tip-category" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md subtle-surface accent-text">Tip</span>
+            <button onclick="nextIbTip()" class="text-xs font-bold accent-text">Next Tip &rarr;</button>
+          </div>
+          <p id="ib-tip-text" class="text-xs font-medium leading-relaxed mt-2"></p>
+        </div>
+
+        <!-- Mode Switcher & Timer Bar -->
+        <div class="card-surface rounded-2xl p-3.5 shadow-sm space-y-3">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button onclick="setIbMode('precis')" id="ib-tab-precis" class="ib-mode-btn shrink-0 text-xs font-bold px-3 py-2 rounded-xl transition">Precis (100w)</button>
+            <button onclick="setIbMode('essay')" id="ib-tab-essay" class="ib-mode-btn shrink-0 text-xs font-bold px-3 py-2 rounded-xl transition">Essay (400w)</button>
+            <button onclick="setIbMode('comp')" id="ib-tab-comp" class="ib-mode-btn shrink-0 text-xs font-bold px-3 py-2 rounded-xl transition">Comprehension</button>
+            <button onclick="setIbMode('mock')" id="ib-tab-mock" class="ib-mode-btn shrink-0 text-xs font-bold px-3 py-2 rounded-xl transition">Full 60m Mock</button>
+          </div>
+
+          <div class="flex items-center justify-between subtle-surface rounded-xl px-3 py-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-muted">Exam Timer:</span>
+              <span id="ib-timer-display" class="text-base font-extrabold font-mono tracking-tight">15:00</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleIbTimer()" id="ib-timer-start-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg accent-bg active:scale-95 transition">Start</button>
+              <button onclick="resetIbTimer()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg card-surface text-muted active:scale-95 transition">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRECIS PANEL -->
+        <div id="ib-panel-precis" class="space-y-3">
+          <div class="card-surface rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-muted">Source Passage (~300 Words)</h3>
+              <button onclick="cycleSamplePassage()" class="text-xs font-bold accent-text">New Sample</button>
+            </div>
+            <textarea id="precis-source" rows="5" oninput="handlePrecisInput()"
+              class="input-clean w-full rounded-xl p-3 text-xs font-medium leading-relaxed"
+              placeholder="Paste the generated passage here..."></textarea>
+            <div class="flex justify-between text-[11px] font-bold text-muted">
+              <span id="precis-source-wc">Passage: 0 words</span>
+              <span>Target: ~1/3rd (95–105 words)</span>
+            </div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold">Your Precis Sheet</h3>
+            <input id="precis-title" type="text" oninput="saveIbDrafts()"
+              class="input-clean w-full rounded-xl px-3 py-2 text-xs font-bold"
+              placeholder="Suitable Title for Precis..." />
+            <textarea id="precis-answer" rows="6" oninput="handlePrecisInput()"
+              class="input-clean w-full rounded-xl p-3.5 text-sm leading-relaxed"
+              placeholder="Write your precis in indirect speech, single paragraph..."></textarea>
+            <div class="flex items-center justify-between">
+              <span id="precis-wc-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg subtle-surface">0 / 100 words</span>
+              <button onclick="saveToArchive('Precis')" class="text-xs font-bold px-3.5 py-2 rounded-xl accent-bg shadow-sm">Save Precis</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ESSAY PANEL -->
+        <div id="ib-panel-essay" class="hidden space-y-3">
+          <div class="card-surface rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-extrabold uppercase tracking-wider text-muted">Essay Topic</label>
+              <button onclick="pickRandomEssayTopic()" class="text-xs font-bold accent-text">Random Topic</button>
+            </div>
+            <input id="essay-custom-topic" type="text" oninput="saveIbDrafts()"
+              class="input-clean w-full rounded-xl px-3 py-2 text-xs font-bold"
+              placeholder="Paste or type Essay topic..." />
+            <textarea id="essay-answer" rows="10" oninput="handleEssayInput()"
+              class="input-clean w-full rounded-xl p-3.5 text-sm leading-relaxed"
+              placeholder="Write your 400-word structured essay here..."></textarea>
+            <div class="flex items-center justify-between">
+              <span id="essay-wc-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg subtle-surface">0 / 400 words</span>
+              <button onclick="saveToArchive('Essay')" class="text-xs font-bold px-3.5 py-2 rounded-xl accent-bg shadow-sm">Save Essay</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMPREHENSION PANEL -->
+        <div id="ib-panel-comp" class="hidden space-y-3">
+          <div class="card-surface rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-muted">Reading Comprehension Passage</h3>
+            <textarea id="comp-passage-input" rows="4" oninput="saveIbDrafts()"
+              class="input-clean w-full rounded-xl p-3 text-xs font-medium leading-relaxed"
+              placeholder="Paste comprehension passage here..."></textarea>
+            <div id="comp-questions-container" class="space-y-2.5"></div>
+            <div class="flex justify-end">
+              <button onclick="saveToArchive('Comprehension')" class="text-xs font-bold px-3.5 py-2 rounded-xl accent-bg shadow-sm">Save Answers</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- ARENA B: SPEED CALCULATION & ARITHMETIC BOOSTER BOX     -->
+      <!-- (Auto-opens for SSC CGL, Bank PO, RRB, CDS)             -->
+      <!-- ======================================================= -->
+      <div id="arena-quant" class="hidden space-y-4">
+        <!-- Mode Selector -->
+        <div class="card-surface rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md accent-soft-bg">SSC / Bank / CDS Speed Drill</span>
+              <h3 class="text-sm font-extrabold mt-1">Arithmetic Calculation Box</h3>
+            </div>
+            <div class="text-right">
+              <div id="calc-best-streak" class="text-xs font-extrabold accent-text">Best Streak: 0</div>
+              <div id="calc-avg-speed" class="text-[11px] font-bold text-muted">Avg: 0.0s / Q</div>
+            </div>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="setCalcMode('mixed')" id="calc-mode-mixed" class="calc-mode-btn shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl transition">Mixed Speed</button>
+            <button onclick="setCalcMode('percent')" id="calc-mode-percent" class="calc-mode-btn shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl transition">% & Fractions</button>
+            <button onclick="setCalcMode('squares')" id="calc-mode-squares" class="calc-mode-btn shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl transition">Squares & Cubes</button>
+            <button onclick="setCalcMode('bodmas')" id="calc-mode-bodmas" class="calc-mode-btn shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl transition">Fast Multiply</button>
+          </div>
+        </div>
+
+        <!-- Active Calculation Card -->
+        <div class="card-surface rounded-2xl p-5 shadow-sm text-center space-y-4">
+          <div class="flex items-center justify-between text-xs font-bold text-muted">
+            <span id="calc-streak-badge" class="px-2.5 py-1 rounded-lg accent-soft-bg">Streak: 0</span>
+            <span id="calc-score-badge">Solved: 0</span>
+          </div>
+
+          <!-- Question Display -->
+          <div class="py-4 rounded-2xl subtle-surface">
+            <div id="calc-question-hint" class="text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Solve Mentally</div>
+            <div id="calc-question-text" class="text-3xl sm:text-4xl font-extrabold tracking-tight font-mono">24 × 15 = ?</div>
+          </div>
+
+          <!-- Answer Display & Custom Mobile Number Pad (Zero Keyboard Lag!) -->
+          <div class="max-w-xs mx-auto space-y-3">
+            <div class="flex items-center gap-2">
+              <div id="calc-user-input" class="input-clean flex-1 h-12 rounded-xl flex items-center justify-center text-2xl font-extrabold font-mono tracking-wider border-2 accent-border">
+                <span class="opacity-35 text-base font-sans">Tap digits below</span>
+              </div>
+              <button onclick="skipCalcQuestion()" class="h-12 px-3.5 rounded-xl subtle-surface text-xs font-bold text-muted active:scale-95">Skip</button>
+            </div>
+
+            <!-- Tactile 3x4 Mobile Keypad -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="pressCalcKey('1')" class="h-12 rounded-xl subtle-surface text-lg font-extrabold active:scale-95 transition">1</button>
+              <button type="button" onclick="pressCalcKey('2')" class="h-12 rounded-xl subtle-surface text-lg font-extrabold active:scale-95 transition">2</button>
+              <button type="button" onclick="pressCalcKey('3')" class="h-12 rounded-xl subtle-surface text-lg font-extrabold active:scale-95 transition">3</button>
+              <button type="button" onclick="pressCalcKey('4')" class="h-12 rounded-xl subtle-surface text-lg font-extrabold active:scale-95 transition">4</button>
+              <button type="button" onclick="pressCalcKey('5')" class="h-12 rounded-xl subtle-surface text-lg font-extrabold active:scale-95 transition">5</button>
+              <button type="button" onclick="pressCalcKey('6')" class="h-12 rounded-xl subtle-surface text-lg font-extrabold active:scale-95 transition">6</button>
+              <button type="button" onclick="pressCalcKey('7')" class="h-12 rounded-xl subtle-surface text-lg font-extrabold active:scale-95 transition">7</button>
+              <button type="button" onclick="pressCalcKey('8')" class="h-12 rounded-xl subtle-surface text-lg font-extrabold active:scale-95 transition">8</button>
+              <button type="button" onclick="pressCalcKey('9')" class="h-12 rounded-xl subtle-surface text-lg font-extrabold active:scale-95 transition">9</button>
+              <button type="button" onclick="pressCalcKey('C')" class="h-12 rounded-xl bg-red-500/15 text-red-600 dark:text-red-400 text-sm font-extrabold active:scale-95 transition">Clear</button>
+              <button type="button" onclick="pressCalcKey('0')" class="h-12 rounded-xl subtle-surface text-lg font-extrabold active:scale-95 transition">0</button>
+              <button type="button" onclick="pressCalcKey('.')" class="h-12 rounded-xl subtle-surface text-lg font-extrabold active:scale-95 transition">.</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Fraction-to-Percentage Cheat Sheet -->
+        <div class="card-surface rounded-2xl p-4 space-y-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-muted">High-Speed Fraction Shortcuts</h4>
+          <div class="grid grid-cols-3 gap-2 text-xs font-bold text-center">
+            <div class="subtle-surface p-2 rounded-xl">1/6 = 16.67%</div>
+            <div class="subtle-surface p-2 rounded-xl">1/7 = 14.28%</div>
+            <div class="subtle-surface p-2 rounded-xl">1/8 = 12.5%</div>
+            <div class="subtle-surface p-2 rounded-xl">1/9 = 11.11%</div>
+            <div class="subtle-surface p-2 rounded-xl">1/11 = 9.09%</div>
+            <div class="subtle-surface p-2 rounded-xl">1/12 = 8.33%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 4: OFFICIAL EXAM SYLLABUS TRACKER (NEW DEDICATED TAB) -->
+    <!-- ========================================================= -->
+    <section id="page-syllabus" class="tab-view hidden space-y-4">
+      <!-- Overall Exam Syllabus Summary Card -->
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span id="syl-group-badge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md accent-soft-bg">Group B</span>
+              <span class="text-[11px] font-bold text-muted">Official Syllabus Tracker</span>
+            </div>
+            <h2 id="syl-exam-title" class="text-base font-extrabold mt-1">IB ACIO Grade-II / Executive</h2>
+          </div>
+          <span id="syl-overall-pct" class="text-lg font-extrabold px-3 py-1.5 rounded-xl accent-bg">0%</span>
+        </div>
+
+        <!-- Overall Progress Bar -->
+        <div class="w-full h-3 rounded-full subtle-surface overflow-hidden">
+          <div id="syl-overall-bar" class="h-full rounded-full accent-bg transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <!-- 3 Clear Counters: Total, Completed, Remaining -->
+        <div class="grid grid-cols-3 gap-2 pt-0.5 text-center">
+          <div class="subtle-surface rounded-xl p-2">
+            <div id="syl-total-count" class="text-base font-extrabold">0</div>
+            <div class="text-[10px] font-bold text-muted uppercase">Total Topics</div>
+          </div>
+          <div class="subtle-surface rounded-xl p-2">
+            <div id="syl-done-count" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+            <div class="text-[10px] font-bold text-muted uppercase">Completed</div>
+          </div>
+          <div class="subtle-surface rounded-xl p-2">
+            <div id="syl-rem-count" class="text-base font-extrabold text-red-600 dark:text-red-400">0</div>
+            <div class="text-[10px] font-bold text-muted uppercase">Remaining</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subject-Wise Breakdown Summary (Shows Completed & Remaining per Subject) -->
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-2.5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-muted">Subject-Wise Completion & Remaining</h3>
+        <div id="syl-subject-summary-list" class="space-y-2.5">
+          <!-- Subject bars injected here -->
+        </div>
+      </div>
+
+      <!-- Filter Pills & Add Custom Topic -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex gap-1.5">
+          <button onclick="setSylFilter('all')" id="syl-filter-all" class="text-xs font-bold px-3 py-1.5 rounded-xl transition">All</button>
+          <button onclick="setSylFilter('remaining')" id="syl-filter-remaining" class="text-xs font-bold px-3 py-1.5 rounded-xl transition">Remaining</button>
+          <button onclick="setSylFilter('done')" id="syl-filter-done" class="text-xs font-bold px-3 py-1.5 rounded-xl transition">Completed</button>
+        </div>
+        <button onclick="toggleAddSylTopicBox()" class="text-xs font-bold px-3 py-1.5 rounded-xl accent-soft-bg">+ Add Topic</button>
+      </div>
+
+      <!-- Hidden Add Custom Syllabus Topic Drawer -->
+      <div id="syl-add-box" class="hidden card-surface rounded-2xl p-3.5 space-y-2">
+        <div class="flex gap-2">
+          <select id="syl-add-subj-select" class="input-clean w-2/5 rounded-xl px-2.5 py-2 text-xs font-bold"></select>
+          <input id="syl-add-topic-input" type="text" class="input-clean flex-1 rounded-xl px-3 py-2 text-xs font-medium" placeholder="New syllabus topic..." />
+          <button onclick="addCustomSyllabusTopic()" class="text-xs font-bold px-3.5 py-2 rounded-xl accent-bg">Save</button>
+        </div>
+      </div>
+
+      <!-- Subject-Wise Interactive Topic Checklists -->
+      <div id="syl-subjects-accordion" class="space-y-3">
+        <!-- Interactive subject sections rendered here -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 5: STUDY TOOLS (FOCUS, NOTES, NEXT-DAY PLANNER)      -->
+    <!-- ========================================================= -->
+    <section id="page-hub" class="tab-view hidden space-y-4">
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button onclick="setHubSubtab('focus')" id="hub-btn-focus" class="hub-sub-btn shrink-0 text-xs font-bold px-3.5 py-2 rounded-xl transition">Focus Timer</button>
+        <button onclick="setHubSubtab('notes')" id="hub-btn-notes" class="hub-sub-btn shrink-0 text-xs font-bold px-3.5 py-2 rounded-xl transition">Mistakes & Notes</button>
+        <button onclick="setHubSubtab('nextday')" id="hub-btn-nextday" class="hub-sub-btn shrink-0 text-xs font-bold px-3.5 py-2 rounded-xl transition">Next Day Planner</button>
+      </div>
+
+      <!-- 5A. FOCUS TIMER -->
+      <div id="hub-panel-focus" class="card-surface rounded-2xl p-5 shadow-sm text-center space-y-4">
+        <div class="flex justify-center gap-2">
+          <button onclick="setFocusPreset(25)" class="text-xs font-bold px-3 py-1.5 rounded-xl subtle-surface">25m</button>
+          <button onclick="setFocusPreset(50)" class="text-xs font-bold px-3 py-1.5 rounded-xl subtle-surface">50m</button>
+          <button onclick="setFocusPreset(90)" class="text-xs font-bold px-3 py-1.5 rounded-xl subtle-surface">90m</button>
+        </div>
+
+        <div class="relative w-44 h-44 mx-auto flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--bg-subtle)" stroke-width="8"></circle>
+            <circle id="focus-ring-progress" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="8"
+              stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.5s linear;"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="focus-timer-text" class="text-3xl font-extrabold font-mono tracking-tight">25:00</span>
+            <span class="text-[11px] font-bold text-muted mt-1">Deep Focus</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-2.5">
+          <button onclick="toggleFocusTimer()" id="focus-start-btn" class="text-xs font-bold px-6 py-2.5 rounded-xl accent-bg shadow-sm">Start Focus</button>
+          <button onclick="resetFocusTimer()" class="text-xs font-bold px-4 py-2.5 rounded-xl subtle-surface text-muted">Reset</button>
+        </div>
+
+        <div class="pt-2 border-t text-xs font-bold text-muted flex items-center justify-between" style="border-color: var(--border-color);">
+          <span>Sessions Completed Today:</span>
+          <span id="focus-sessions-count" class="font-extrabold accent-text">0 sessions</span>
+        </div>
+      </div>
+
+      <!-- 5B. MISTAKES & NOTES -->
+      <div id="hub-panel-notes" class="hidden space-y-3">
+        <div class="card-surface rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">Mock Mistakes & Key Facts</h3>
+            <select id="note-tag-input" class="input-clean text-xs font-bold rounded-lg px-2 py-1">
+              <option value="Mistake">Mock Mistake</option>
+              <option value="Formula">Formula / Trick</option>
+              <option value="GS Fact">GS / Current Fact</option>
+              <option value="Vocab">Essay Vocab</option>
+            </select>
+          </div>
+          <textarea id="note-text-input" rows="2" class="input-clean w-full rounded-xl p-2.5 text-xs font-medium" placeholder="Write a mistake to avoid or an important fact..."></textarea>
+          <button onclick="addStudyNote()" class="w-full text-xs font-bold py-2.5 rounded-xl accent-bg">Save Note</button>
+        </div>
+        <div id="notes-list-container" class="space-y-2"></div>
+      </div>
+
+      <!-- 5C. NEXT DAY PLANNER -->
+      <div id="hub-panel-nextday" class="hidden space-y-3">
+        <div class="card-surface rounded-2xl p-4 space-y-3 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold">Plan Tomorrow Tonight</h3>
+              <p id="nextday-date-subtitle" class="text-[11px] font-medium text-muted">Prepare tomorrow's slots</p>
+            </div>
+            <button onclick="pushNextDayToDaily()" class="text-xs font-bold px-3 py-2 rounded-xl accent-bg shadow-sm">Sync to Daily &rarr;</button>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-muted">Top 3 Priorities</label>
+            <input id="nd-prio-1" type="text" oninput="saveNextDayDraft()" class="input-clean w-full rounded-xl px-3 py-2 text-xs font-bold" placeholder="1. Priority task..." />
+            <input id="nd-prio-2" type="text" oninput="saveNextDayDraft()" class="input-clean w-full rounded-xl px-3 py-2 text-xs font-bold" placeholder="2. Priority task..." />
+            <input id="nd-prio-3" type="text" oninput="saveNextDayDraft()" class="input-clean w-full rounded-xl px-3 py-2 text-xs font-bold" placeholder="3. Priority task..." />
+          </div>
+          <div id="nextday-slots-list" class="space-y-2 pt-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 6: SETTINGS & GROUP A / GROUP B EXAM SELECTOR        -->
+    <!-- ========================================================= -->
+    <section id="page-settings" class="tab-view hidden space-y-4">
+      <!-- GROUP A & GROUP B EXAM SELECTOR CARD -->
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3 border-2" style="border-color: var(--accent);">
+        <div class="flex items-center justify-between">
+          <div>
+            <span id="setting-exam-group-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md accent-soft-bg">Group B Gazetted / Non-Gazetted</span>
+            <h3 class="text-base font-extrabold mt-1">Select Target Exam (Group A & B)</h3>
+          </div>
+        </div>
+        <p class="text-xs font-medium text-muted leading-relaxed">
+          Changing your exam automatically updates your Official Syllabus Tracker, Practice Drills (Descriptive vs Speed Math), and Home Screen target.
+        </p>
+
+        <select id="setting-exam-selector" onchange="changeSelectedExam(this.value)"
+          class="input-clean w-full rounded-xl px-3.5 py-3 text-sm font-extrabold border-2" style="border-color: var(--border-color);">
+          <optgroup label="Group A Civil Services & Defence">
+            <option value="UPSC_CSE">UPSC CSE (IAS / IPS / IFS) — Group A</option>
+            <option value="UPPSC_PCS">UPPSC / State PCS — Group A & B</option>
+            <option value="CAPF_CDS">UPSC CAPF AC / CDS — Group A</option>
+          </optgroup>
+          <optgroup label="Group B Central & Banking Exams">
+            <option value="IB_ACIO">IB ACIO (Grade-II / Executive) — Group B</option>
+            <option value="SSC_CGL">SSC CGL (ASO / Inspector / AAO) — Group B</option>
+            <option value="BANK_PO">IBPS / SBI PO (Probationary Officer) — Group B</option>
+            <option value="RRB_NTPC">RRB NTPC / Railway Group B — Group B</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- Account Profile & Daily Targets -->
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3.5">
+        <div class="flex items-center gap-3">
+          <div id="profile-avatar" class="w-12 h-12 rounded-2xl accent-bg flex items-center justify-center text-lg font-extrabold shrink-0">TP</div>
+          <div class="flex-1 min-w-0">
+            <input id="setting-user-name" type="text" onchange="saveSettings()"
+              class="text-base font-bold bg-transparent border-b border-transparent focus:border-current focus:outline-none w-full"
+              placeholder="Your Name" />
+            <input id="setting-user-motto" type="text" onchange="saveSettings()"
+              class="text-xs font-medium text-muted bg-transparent border-b border-transparent focus:border-current focus:outline-none w-full mt-0.5"
+              placeholder="Your Motto" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <div>
+            <label class="block text-[11px] font-bold text-muted mb-1">Daily Study Goal (Hours)</label>
+            <input id="setting-daily-hours" type="number" min="1" max="16" step="0.5" onchange="saveSettings()"
+              class="input-clean w-full rounded-xl px-3 py-2 text-xs font-extrabold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-muted mb-1">Default Daily Slots (4–10)</label>
+            <input id="setting-default-slots" type="number" min="4" max="10" onchange="saveSettings()"
+              class="input-clean w-full rounded-xl px-3 py-2 text-xs font-extrabold" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Appearance & Theme -->
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-4">
+        <h3 class="text-sm font-bold">Calm Appearance</h3>
+
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold">Theme Mode</div>
+            <div class="text-[11px] text-muted">Calm Light or Deep Slate Dark</div>
+          </div>
+          <div class="flex p-1 rounded-xl subtle-surface">
+            <button onclick="setThemeMode('light')" id="theme-btn-light" class="text-xs font-bold px-3 py-1.5 rounded-lg transition">Light</button>
+            <button onclick="setThemeMode('dark')" id="theme-btn-dark" class="text-xs font-bold px-3 py-1.5 rounded-lg transition">Dark</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold mb-2">Accent Tone</div>
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="setAccentColor('#4A7C59')" class="accent-swatch flex flex-col items-center gap-1 p-2 rounded-xl subtle-surface border-2" data-color="#4A7C59">
+              <span class="w-5 h-5 rounded-full" style="background:#4A7C59;"></span>
+              <span class="text-[10px] font-bold">Sage</span>
+            </button>
+            <button onclick="setAccentColor('#3B6E8C')" class="accent-swatch flex flex-col items-center gap-1 p-2 rounded-xl subtle-surface border-2 border-transparent" data-color="#3B6E8C">
+              <span class="w-5 h-5 rounded-full" style="background:#3B6E8C;"></span>
+              <span class="text-[10px] font-bold">Ocean</span>
+            </button>
+            <button onclick="setAccentColor('#B5654D')" class="accent-swatch flex flex-col items-center gap-1 p-2 rounded-xl subtle-surface border-2 border-transparent" data-color="#B5654D">
+              <span class="w-5 h-5 rounded-full" style="background:#B5654D;"></span>
+              <span class="text-[10px] font-bold">Clay</span>
+            </button>
+            <button onclick="setAccentColor('#5B5F97')" class="accent-swatch flex flex-col items-center gap-1 p-2 rounded-xl subtle-surface border-2 border-transparent" data-color="#5B5F97">
+              <span class="w-5 h-5 rounded-full" style="background:#5B5F97;"></span>
+              <span class="text-[10px] font-bold">Indigo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Local Data & Backup -->
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+          <h3 class="text-sm font-bold">100% Local Phone Storage</h3>
+        </div>
+        <p class="text-xs font-medium text-muted leading-relaxed">
+          All your data stays strictly inside your phone. Export a backup file weekly so you can restore anytime.
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="exportBackupJson()" class="text-xs font-bold py-2.5 px-3 rounded-xl accent-bg text-center active:scale-95 transition">
+            Export Backup
+          </button>
+          <label class="text-xs font-bold py-2.5 px-3 rounded-xl subtle-surface text-center cursor-pointer active:scale-95 transition">
+            Restore Backup
+            <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div class="pt-2 border-t" style="border-color: var(--border-color);">
+          <button onclick="promptResetAllData()" class="w-full text-xs font-bold py-2 rounded-xl text-red-600 dark:text-red-400">
+            Reset All App Data
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom 6-Tab Navigation Bar -->
+  <nav class="bottom-nav fixed bottom-0 inset-x-0 z-40 px-1 py-1.5">
+    <div class="max-w-xl mx-auto grid grid-cols-6 gap-0.5">
+      <button onclick="switchTab('blocks')" id="nav-blocks" class="nav-item active flex flex-col items-center justify-center py-1.5 rounded-xl">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        <span class="text-[9px] font-bold">Blocks</span>
+      </button>
+
+      <button onclick="switchTab('daily')" id="nav-daily" class="nav-item flex flex-col items-center justify-center py-1.5 rounded-xl">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M9 11l3 3L22 4"></path>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+        <span class="text-[9px] font-bold">Daily</span>
+      </button>
+
+      <button onclick="switchTab('practice')" id="nav-practice" class="nav-item flex flex-col items-center justify-center py-1.5 rounded-xl">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+        <span class="text-[9px] font-bold">Practice</span>
+      </button>
+
+      <button onclick="switchTab('syllabus')" id="nav-syllabus" class="nav-item flex flex-col items-center justify-center py-1.5 rounded-xl">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span class="text-[9px] font-bold">Syllabus</span>
+      </button>
+
+      <button onclick="switchTab('hub')" id="nav-hub" class="nav-item flex flex-col items-center justify-center py-1.5 rounded-xl">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span class="text-[9px] font-bold">Tools</span>
+      </button>
+
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-item flex flex-col items-center justify-center py-1.5 rounded-xl">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span class="text-[9px] font-bold">Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card-surface w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-xl">
+      <h3 id="confirm-title" class="text-base font-extrabold">Confirm Action</h3>
+      <p id="confirm-message" class="text-xs font-medium text-muted leading-relaxed">Are you sure?</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="text-xs font-bold px-4 py-2 rounded-xl subtle-surface">Cancel</button>
+        <button id="confirm-yes-btn" class="text-xs font-bold px-4 py-2 rounded-xl bg-red-600 text-white">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full text-xs font-bold shadow-lg accent-bg toast-enter">
+    Saved!
+  </div>
+
+  <script>
+    /*************************************************************************
+     * EXAM PROFILES & COMPLETE OFFICIAL SYLLABUS DATABASE (GROUP A & B)
+     *************************************************************************/
+    const EXAM_CATALOG = {
+      IB_ACIO: {
+        shortName: "IB ACIO",
+        fullName: "IB ACIO (Grade-II / Executive)",
+        group: "Group B",
+        defaultArena: "descriptive",
+        aiPrompt: "Generate today's fresh IB ACIO Tier-2 Descriptive Exam practice set based on current affairs & national security: (1) One 400-word Essay topic with 5 key structural bullet points, (2) One unseen ~300-word analytical passage to summarize into a 100-word Precis along with a suitable title and model precis, and (3) One Reading Comprehension passage (~200 words) followed by 5 analytical 2-mark questions and concise answers.",
+        syllabus: {
+          "Tier-1: General Awareness & Current Affairs": [
+            "National & International Current Events", "Indian Polity & Constitution", "Internal Security & Intelligence Setup",
+            "Modern Indian History & Freedom Struggle", "Indian & World Geography", "Indian Economy & Budget", "General Science & Tech"
+          ],
+          "Tier-1: Quantitative Aptitude": [
+            "Percentage, Ratio & Proportion", "Profit, Loss & Discount", "Simple & Compound Interest",
+            "Time, Speed & Distance", "Time & Work / Pipes", "Number System & Simplification", "Data Interpretation (Tables/Graphs)"
+          ],
+          "Tier-1: Logical & Analytical Reasoning": [
+            "Coding-Decoding & Series", "Syllogism & Statement-Conclusion", "Blood Relations & Direction Sense",
+            "Seating Arrangement & Puzzles", "Analogies & Classification", "Non-Verbal Reasoning"
+          ],
+          "Tier-1: English Language": [
+            "Reading Comprehension", "Error Spotting & Sentence Improvement", "Synonyms, Antonyms & Idioms", "Cloze Test & Para Jumbles"
+          ],
+          "Tier-2: Descriptive & Tier-3 Interview": [
+            "Essay Writing (400 Words - Security/Socio-Economic)", "Precis Writing (100 Words - 1/3rd Summary)", "English Comprehension (10 Marks)", "Psychometric & Personality Interview Prep"
+          ]
+        }
+      },
+      SSC_CGL: {
+        shortName: "SSC CGL",
+        fullName: "SSC CGL (ASO / Inspector / AAO)",
+        group: "Group B",
+        defaultArena: "quant",
+        aiPrompt: "Create today's SSC CGL Tier-2 practice set: (1) 10 high-speed Arithmetic & Advance Math problems with shortcut tricks, (2) 5 tricky Reasoning puzzle/series questions, and (3) 10 high-frequency SSC English idioms, one-word substitutions, and grammar error-spotting questions with explanations.",
+        syllabus: {
+          "Quantitative Aptitude (Arithmetic)": [
+            "Percentage & Fraction Conversion", "Profit, Loss & Dishonest Dealer", "SI & CI Installments",
+            "Ratio, Mixture & Alligation", "Time, Work & Wages", "Speed, Time, Boat & Train", "Average & Partnership"
+          ],
+          "Quantitative Aptitude (Advance Math)": [
+            "Number System, HCF & LCM", "Algebra & Quadratic Equations", "Trigonometry & Height-Distance",
+            "Geometry (Triangles, Circles, Polygons)", "Mensuration 2D & 3D", "Statistics & Probability (Tier-2)"
+          ],
+          "General Intelligence & Reasoning": [
+            "Number & Alphabet Series", "Coding-Decoding & Analogy", "Syllogism & Venn Diagrams",
+            "Seating Arrangement & Floor Puzzles", "Mirror/Water Image & Paper Folding", "Critical Reasoning (Statement & Assumption)"
+          ],
+          "English Language & Comprehension": [
+            "Reading Comprehension & Cloze Test", "Para Jumbles (PQRS)", "Active-Passive Voice & Narration",
+            "Error Spotting & Fillers", "Vocabulary (Synonyms, Antonyms, OWS, Idioms)"
+          ],
+          "General Awareness & Computer": [
+            "History (Ancient, Medieval, Modern)", "Polity & Articles", "Geography & Environment",
+            "General Science (Physics, Chem, Bio)", "Static GK & Current Affairs", "Computer Knowledge (Tier-2 Qualifying)"
+          ]
+        }
+      },
+      UPSC_CSE: {
+        shortName: "UPSC CSE",
+        fullName: "UPSC Civil Services (IAS / IPS / IFS)",
+        group: "Group A",
+        defaultArena: "descriptive",
+        aiPrompt: "Generate today's UPSC CSE Mains & Prelims daily drill: (1) Two 150-word / 250-word GS Mains analytical questions (one from GS-2 Polity/IR and one from GS-3 Economy/Security) with structured Intro-Body-Conclusion frameworks, and (2) Five UPSC Prelims-standard multi-statement MCQs with elimination logic.",
+        syllabus: {
+          "Prelims: GS Paper-I & CSAT": [
+            "Indian Polity & Governance", "Modern History & Art-Culture", "Indian & World Geography",
+            "Indian Economy & Social Development", "Environment, Ecology & Biodiversity", "General Science & Current Affairs", "CSAT Comprehension & Quant/Reasoning"
+          ],
+          "Mains GS-I: Heritage, History & Geography": [
+            "Indian Art, Literature & Architecture", "Modern History & Post-Independence", "World History", "Indian Society & Diversity", "Physical & Resource Geography"
+          ],
+          "Mains GS-II: Polity, Governance & IR": [
+            "Constitution, Parliament & Judiciary", "Federalism & Local Governance", "Social Justice & Welfare Schemes", "India & Neighbourhood / Bilateral Relations"
+          ],
+          "Mains GS-III: Economy, Tech & Security": [
+            "Inclusive Growth, Budgeting & Agriculture", "Infrastructure & Investment Models", "Science, Tech, Space & AI", "Disaster Management", "Internal Security, Cyber & Border Management"
+          ],
+          "Mains GS-IV: Ethics & Essay": [
+            "Ethics & Human Interface", "Attitude, Emotional Intelligence & Probity", "Administrative Case Studies", "Philosophical & Socio-Economic Essays"
+          ]
+        }
+      },
+      UPPSC_PCS: {
+        shortName: "UPPSC PCS",
+        fullName: "UPPSC / State PCS (SDM / DSP)",
+        group: "Group A & B",
+        defaultArena: "descriptive",
+        aiPrompt: "Generate today's UPPSC PCS Mains & Prelims practice set: (1) Two Mains descriptive questions (125 words and 200 words) including one UP-specific Governance/Economy question with model structure, and (2) 10 factual + conceptual Prelims MCQs covering UP Special, Polity, and Current Affairs.",
+        syllabus: {
+          "Prelims: General Studies & CSAT": [
+            "Current Events (National & UP)", "History of India & National Movement", "Indian & World Geography",
+            "Indian Polity & Governance", "Economic & Social Development", "Environment & General Science", "CSAT Paper-II"
+          ],
+          "Mains GS-I to GS-IV": [
+            "GS-I: History, Culture, Society & Geography", "GS-II: Constitution, Polity, Social Justice & IR",
+            "GS-III: Economy, Sci-Tech, Environment & Security", "GS-IV: Ethics, Integrity & Case Studies"
+          ],
+          "Mains GS-V & GS-VI (UP Special)": [
+            "GS-V: UP History, Culture, Polity & Governance", "GS-V: Law & Order, Security & Welfare in UP",
+            "GS-VI: UP Economy, Agriculture & Industrial Policy", "GS-VI: UP Geography, Resources & Environment"
+          ],
+          "Compulsory Hindi & Essay": [
+            "General Hindi (Precis, Letters, Grammar)", "Mains Essay (3 Sections - 700 Words each)"
+          ]
+        }
+      },
+      CAPF_CDS: {
+        shortName: "CAPF / CDS",
+        fullName: "UPSC CAPF AC / CDS (Defence)",
+        group: "Group A",
+        defaultArena: "quant",
+        aiPrompt: "Generate today's UPSC CAPF AC & CDS practice set: (1) One CAPF Paper-2 Essay topic (300 words) + one Counter-Argument topic + one Precis passage, and (2) 10 CDS/CAPF Paper-1 questions covering Defence Current Affairs, Polity, Science, and Arithmetic.",
+        syllabus: {
+          "Paper-I: General Ability & Intelligence": [
+            "General Science (NCERT 9th–10th)", "Current Events & Defence Exercises", "Indian Polity & Economy",
+            "History of India & Freedom Movement", "Indian & World Geography", "Quantitative Aptitude & Reasoning"
+          ],
+          "CAPF Paper-II: Descriptive & English": [
+            "Essay Writing (300 Words - English/Hindi)", "Arguments For & Against (Counter-Arguments)",
+            "Report Writing (200 Words)", "Precis Writing & Reading Comprehension", "English Grammar & Vocabulary"
+          ],
+          "CDS Elementary Mathematics": [
+            "Arithmetic & Number System", "Algebra & Trigonometry", "Geometry & Mensuration", "Statistics"
+          ]
+        }
+      },
+      BANK_PO: {
+        shortName: "Bank PO",
+        fullName: "IBPS / SBI PO (Probationary Officer)",
+        group: "Group B",
+        defaultArena: "quant",
+        aiPrompt: "Generate today's IBPS/SBI PO Mains & Prelims practice set: (1) 5 Quadratic Equation / Number Series / Approximation speed questions, (2) One Seating Arrangement / Floor Puzzle with 5 questions, and (3) One Formal Letter + Financial Essay topic (250 words) for Bank PO Descriptive.",
+        syllabus: {
+          "Quantitative Aptitude & DI": [
+            "Simplification, Approximation & Number Series", "Quadratic Equations", "Arithmetic Word Problems",
+            "Data Interpretation (Caselet, Bar, Pie, Radar)", "Data Sufficiency & Quantity Comparison"
+          ],
+          "Reasoning & Computer Aptitude": [
+            "Seating Arrangement (Linear, Circular, Square)", "Puzzles (Floor, Box, Scheduling, Blood Relation)",
+            "Syllogism, Inequality & Coding-Decoding", "Input-Output & Critical Reasoning"
+          ],
+          "English & Descriptive": [
+            "Reading Comprehension (Economy/Banking)", "Cloze Test, Para Jumbles & Error Detection", "Formal Letter & Essay Writing (Mains)"
+          ],
+          "General / Banking Awareness": [
+            "RBI Policies, Monetary Tools & Banking Terms", "Financial & Economic Current Affairs (6 Months)", "Static Banking & Govt Schemes"
+          ]
+        }
+      },
+      RRB_NTPC: {
+        shortName: "RRB NTPC",
+        fullName: "RRB NTPC / Railway Group B",
+        group: "Group B",
+        defaultArena: "quant",
+        aiPrompt: "Generate today's RRB NTPC CBT-2 practice set: (1) 10 Arithmetic & Mensuration questions, (2) 5 Reasoning & Statement-Conclusion questions, and (3) 10 General Science, Railway GK, and Static Awareness questions with answers.",
+        syllabus: {
+          "Mathematics": [
+            "Number System, Decimals & Fractions", "LCM, HCF, Ratio & Percentage", "Mensuration, Time & Work, TSD",
+            "Simple & Compound Interest, Profit & Loss", "Elementary Algebra, Geometry & Trigonometry"
+          ],
+          "General Intelligence & Reasoning": [
+            "Analogies, Number & Alphabetical Series", "Coding-Decoding & Mathematical Operations",
+            "Syllogism, Venn Diagrams & Data Sufficiency", "Statement-Conclusion & Decision Making"
+          ],
+          "General Awareness": [
+            "Current Events of National & International Importance", "General Science & Life Sciences (up to 10th CBSE)",
+            "History of India & Freedom Struggle", "Indian Polity, Geography & Economy", "Indian Railways & Static GK"
+          ]
+        }
+      }
+    };
+
+    const STORAGE_KEY = 'the_planner_v1_data';
+
+    function getLocalDateStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(dateStr, days) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + days);
+      return getLocalDateStr(dt);
+    }
+
+    const IB_MAINS_TIPS = [
+      { cat: "Precis Rule", text: "Always write the Precis in Indirect Speech and Third Person ('The author states that...'). Never use 'I', 'We', or 'You'." },
+      { cat: "Word Limit", text: "Strictly stay within 95 to 105 words in Precis. Exceeding 110 words leads to direct mark deductions." },
+      { cat: "Precis Title", text: "Always add a crisp 3-to-6 word Title at the top of your Precis." },
+      { cat: "IB Essay Hook", text: "Start IB Tier-2 essays with a sharp strategic context or recent security milestone instead of generic quotes." },
+      { cat: "Time Split", text: "In the 60-min IB Tier-2 paper: 32 mins for Essay (400w), 15 mins for Precis (100w), 10 mins for Comprehension, 3 mins review." }
+    ];
+
+    const SAMPLE_PRECIS_PASSAGES = [
+      "Modern national security is no longer confined to physical borders and conventional military strength. In an increasingly interconnected digital era, critical infrastructure—ranging from power grids and banking networks to telecommunications and healthcare systems—faces persistent threats from state-sponsored cyber actors and transnational criminal syndicates. Unlike traditional warfare, cyber intrusions operate below the threshold of open conflict, making attribution difficult and response strategies complex. A single coordinated ransomware attack or data breach can paralyze essential public services and erode citizen trust within hours. Consequently, nations are forced to rethink their defence doctrines by integrating cyber resilience into mainstream security planning. Building robust digital defences requires more than deploying advanced firewalls; it demands continuous threat intelligence sharing between government agencies and private sector operators, since most critical infrastructure is privately owned or managed. Equally vital is cultivating indigenous technological capability so that sensitive hardware and software ecosystems do not rely excessively on vulnerable foreign supply chains.",
+      "Sustainable economic growth in developing nations hinges on the delicate balance between rapid industrialization and environmental stewardship. For decades, conventional development models prioritized short-term output expansion while treating ecological degradation as an unavoidable externality. However, escalating climate variability, erratic monsoons, groundwater depletion, and urban air pollution have demonstrated that environmental stress directly undermines economic productivity and public health. Transitioning toward a green economy is therefore not merely an ecological obligation but a strategic economic imperative."
+    ];
+
+    function buildSyllabusStateForExam(examKey) {
+      const cfg = EXAM_CATALOG[examKey] || EXAM_CATALOG.IB_ACIO;
+      const result = {};
+      Object.entries(cfg.syllabus).forEach(([subject, topics]) => {
+        result[subject] = topics.map((t, i) => ({
+          id: `${examKey}_${subject}_${i}`,
+          name: t,
+          done: false
+        }));
+      });
+      return result;
+    }
+
+    function createDefaultState() {
+      const today = getLocalDateStr();
+      const target90 = addDays(today, 89);
+      return {
+        settings: {
+          appTitle: "The Planner",
+          userName: "Aspirant",
+          userMotto: "Focused & Consistent",
+          activeExam: "IB_ACIO",
+          dailyHours: 6,
+          defaultSlots: 7,
+          theme: "light",
+          accent: "#4A7C59"
+        },
+        countdown: {
+          title: "IB ACIO Mains Target",
+          startDate: today,
+          endDate: target90,
+          blocks: { [today]: 0 }
+        },
+        dailyPlans: {
+          [today]: {
+            slots: [
+              { time: "06:30 - 08:00", topic: "Current Affairs & Editorial Notes", mins: 90, done: false },
+              { time: "08:30 - 10:00", topic: "Core Subject / Mains Writing", mins: 90, done: false },
+              { time: "10:30 - 12:00", topic: "Quant / Precis & Comprehension", mins: 90, done: false },
+              { time: "14:00 - 15:30", topic: "GS / Security Revision", mins: 90, done: false },
+              { time: "16:00 - 17:00", topic: "Static Concepts Practice", mins: 60, done: false },
+              { time: "18:00 - 19:00", topic: "Mock Analysis & Mistake Log", mins: 60, done: false },
+              { time: "21:00 - 21:30", topic: "Daily Recap & Tomorrow Plan", mins: 30, done: false }
+            ]
+          }
+        },
+        ibPractice: {
+          mode: "precis",
+          tipOffset: 0,
+          passageIdx: 0,
+          precisSource: SAMPLE_PRECIS_PASSAGES[0],
+          precisTitle: "",
+          precisAnswer: "",
+          essayTopic: "Cyber Warfare and AI: New Frontiers in India's National Security",
+          essayAnswer: "",
+          compPassage: "",
+          compAnswers: ["", "", "", "", ""],
+          archive: []
+        },
+        quantStats: {
+          bestStreak: 0,
+          totalSolved: 0,
+          totalTimeMs: 0
+        },
+        syllabusProgress: {
+          IB_ACIO: buildSyllabusStateForExam("IB_ACIO")
+        },
+        studyHub: {
+          focusSessionsToday: 0,
+          focusLastDate: today,
+          notes: [
+            { id: 101, tag: "GS Fact", text: "Revise weak topics every Sunday and export weekly JSON backup.", date: today }
+          ],
+          nextDay: {
+            priorities: ["Complete 4 high-priority study slots", "Practice daily test drill", "Update syllabus tracker"],
+            slots: [
+              { time: "06:30 - 08:00", topic: "Morning Current Affairs", mins: 90, done: false },
+              { time: "09:00 - 10:30", topic: "Timed Practice Set", mins: 90, done: false },
+              { time: "11:00 - 12:30", topic: "Core Subject Revision", mins: 90, done: false },
+              { time: "15:00 - 16:30", topic: "Mock Test & Error Analysis", mins: 90, done: false },
+              { time: "17:30 - 18:30", topic: "Quick Notes & Formula Review", mins: 60, done: false },
+              { time: "20:30 - 21:15", topic: "Next Day Planning", mins: 45, done: false }
+            ]
+          }
+        }
+      };
+    }
+
+    let appState = loadState();
+    let currentDailyDate = getLocalDateStr();
+    let sylFilter = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        const merged = {
+          ...def,
+          ...parsed,
+          settings: { ...def.settings, ...(parsed.settings || {}) },
+          countdown: { ...def.countdown, ...(parsed.countdown || {}) },
+          ibPractice: { ...def.ibPractice, ...(parsed.ibPractice || {}) },
+          quantStats: { ...def.quantStats, ...(parsed.quantStats || {}) },
+          syllabusProgress: parsed.syllabusProgress || def.syllabusProgress,
+          studyHub: { ...def.studyHub, ...(parsed.studyHub || {}) }
+        };
+        // Convert any legacy state=2 (partial) blocks to 0 cleanly
+        if (merged.countdown && merged.countdown.blocks) {
+          Object.keys(merged.countdown.blocks).forEach(k => {
+            if (merged.countdown.blocks[k] !== 1) merged.countdown.blocks[k] = 0;
+          });
+        }
+        return merged;
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast("Storage full! Export backup in Settings.");
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2200);
+    }
+
+    /*************************************************************************
+     * NAVIGATION, EDITABLE HEADER & THEME
+     *************************************************************************/
+    function switchTab(tabId) {
+      ['blocks', 'daily', 'practice', 'syllabus', 'hub', 'settings'].forEach(t => {
+        document.getElementById(`page-${t}`).classList.toggle('hidden', t !== tabId);
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tabId);
+      });
+      if (tabId === 'blocks') renderBlocksPage();
+      if (tabId === 'daily') renderDailyPage();
+      if (tabId === 'practice') renderPracticePage();
+      if (tabId === 'syllabus') renderSyllabusPage();
+      if (tabId === 'hub') renderHubPage();
+      if (tabId === 'settings') renderSettingsPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyThemeAndAccent() {
+      const { theme, accent } = appState.settings;
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.style.setProperty('--accent', accent);
+      document.documentElement.style.setProperty('--accent-soft', hexToRgba(accent, theme === 'dark' ? 0.22 : 0.13));
+
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#121413' : '#F7F6F2');
+
+      document.getElementById('theme-icon-sun').classList.toggle('hidden', theme !== 'dark');
+      document.getElementById('theme-icon-moon').classList.toggle('hidden', theme === 'dark');
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const bigint = parseInt(clean, 16);
+      return `rgba(${(bigint >> 16) & 255}, ${(bigint >> 8) & 255}, ${bigint & 255}, ${alpha})`;
+    }
+
+    function quickToggleTheme() {
+      appState.settings.theme = appState.settings.theme === 'light' ? 'dark' : 'light';
+      persistState();
+      applyThemeAndAccent();
+      if (!document.getElementById('page-settings').classList.contains('hidden')) renderSettingsPage();
+    }
+
+    function updateHeaderMeta() {
+      const examCfg = EXAM_CATALOG[appState.settings.activeExam] || EXAM_CATALOG.IB_ACIO;
+      document.getElementById('header-app-title').value = appState.settings.appTitle || "The Planner";
+      document.getElementById('header-subtitle').value = appState.settings.userMotto || "Focused & Consistent";
+      document.getElementById('header-exam-pill').textContent = examCfg.shortName;
+    }
+
+    function saveHeaderEdits() {
+      appState.settings.appTitle = document.getElementById('header-app-title').value.trim() || "The Planner";
+      appState.settings.userMotto = document.getElementById('header-subtitle').value.trim() || "Focused & Consistent";
+      persistState();
+      showToast("Header updated");
+    }
+
+    /*************************************************************************
+     * PAGE 1: COUNTDOWN BLOCKS (BINARY GREEN TOGGLE + BIG RED DAYS COUNTER)
+     *************************************************************************/
+    function renderBlocksPage() {
+      const { title, startDate, endDate, blocks } = appState.countdown;
+      document.getElementById('countdown-title').value = title;
+      document.getElementById('countdown-start').value = startDate;
+      document.getElementById('countdown-end').value = endDate;
+
+      const grid = document.getElementById('blocks-grid');
+      grid.innerHTML = '';
+
+      const todayStr = getLocalDateStr();
+      let cursor = startDate;
+      let totalDays = 0;
+      let doneDays = 0;
+
+      while (cursor <= endDate && totalDays < 366) {
+        totalDays++;
+        const isDone = blocks[cursor] === 1;
+        if (isDone) doneDays++;
+
+        const blockEl = document.createElement('button');
+        blockEl.type = 'button';
+        blockEl.className = 'day-block';
+        if (isDone) blockEl.classList.add('state-done');
+        if (cursor === todayStr) blockEl.classList.add('is-today');
+
+        const [, mm, dd] = cursor.split('-');
+        blockEl.innerHTML = `
+          <span class="text-[11px] font-extrabold leading-none">${dd}</span>
+          <span class="text-[8px] font-bold opacity-80 mt-0.5 leading-none">${getShortMonth(mm)}</span>
+        `;
+
+        const dateKey = cursor;
+        blockEl.onclick = () => {
+          // Strictly Binary: 0 (Left) <-> 1 (Done Green)
+          appState.countdown.blocks[dateKey] = appState.countdown.blocks[dateKey] === 1 ? 0 : 1;
+          persistState();
+          renderBlocksPage();
+        };
+
+        grid.appendChild(blockEl);
+        cursor = addDays(cursor, 1);
+      }
+
+      // Exact calendar days remaining from today to Target Exam Date
+      const todayObj = new Date(todayStr + "T00:00:00");
+      const endObj = new Date(endDate + "T00:00:00");
+      const diffDays = Math.max(0, Math.ceil((endObj - todayObj) / 86400000));
+
+      const pct = totalDays > 0 ? Math.round((doneDays / totalDays) * 100) : 0;
+      document.getElementById('big-red-days-left').textContent = diffDays;
+      document.getElementById('stat-days-done-badge').textContent = `${doneDays} Done`;
+      document.getElementById('stat-days-pct-badge').textContent = `${pct}% Complete`;
+    }
+
+    function getShortMonth(mm) {
+      return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][parseInt(mm, 10) - 1] || "";
+    }
+
+    function updateCountdownMeta() {
+      const title = document.getElementById('countdown-title').value.trim() || "Target Exam";
+      const start = document.getElementById('countdown-start').value;
+      const end = document.getElementById('countdown-end').value;
+      if (start && end && start <= end) {
+        appState.countdown.title = title;
+        appState.countdown.startDate = start;
+        appState.countdown.endDate = end;
+        persistState();
+        renderBlocksPage();
+        showToast("Exam target saved");
+      } else if (start > end) {
+        showToast("Target date must be after Start date");
+      }
+    }
+
+    function markTodayBlockDone() {
+      const todayStr = getLocalDateStr();
+      appState.countdown.blocks[todayStr] = 1;
+      persistState();
+      renderBlocksPage();
+      showToast("Today marked Done!");
+    }
+
+    /*************************************************************************
+     * PAGE 2: DAILY STUDY PLANNER (BOLD VISUAL UPGRADE)
+     *************************************************************************/
+    function ensureDailyPlanExists(dateStr) {
+      if (!appState.dailyPlans[dateStr]) {
+        const count = appState.settings.defaultSlots || 7;
+        const slots = [];
+        for (let i = 0; i < count; i++) {
+          slots.push({ time: `Slot ${i + 1}`, topic: "", mins: 60, done: false });
+        }
+        appState.dailyPlans[dateStr] = { slots };
+      }
+      return appState.dailyPlans[dateStr];
+    }
+
+    function renderDailyPage() {
+      const todayStr = getLocalDateStr();
+      let label = currentDailyDate;
+      if (currentDailyDate === todayStr) label = "Today";
+      else if (currentDailyDate === addDays(todayStr, -1)) label = "Yesterday";
+      else if (currentDailyDate === addDays(todayStr, 1)) label = "Tomorrow";
+
+      const dtObj = new Date(currentDailyDate + "T00:00:00");
+      document.getElementById('daily-date-label').textContent = label;
+      document.getElementById('daily-date-sub').textContent = dtObj.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+      const plan = ensureDailyPlanExists(currentDailyDate);
+      document.getElementById('daily-slot-count-badge').textContent = plan.slots.length;
+
+      const container = document.getElementById('daily-slots-container');
+      container.innerHTML = '';
+
+      let totalMins = 0;
+      let doneMins = 0;
+      let doneSlots = 0;
+
+      plan.slots.forEach((slot, idx) => {
+        const m = parseInt(slot.mins, 10) || 0;
+        totalMins += m;
+        if (slot.done) {
+          doneMins += m;
+          doneSlots++;
+        }
+
+        const row = document.createElement('div');
+        row.className = `card-surface rounded-2xl p-3.5 flex items-center gap-3 transition ${slot.done ? 'opacity-75' : ''}`;
+
+        row.innerHTML = `
+          <button type="button" onclick="toggleSlotDone(${idx})" aria-label="Toggle Slot Complete"
+            class="w-8 h-8 rounded-xl border-2 flex items-center justify-center shrink-0 transition ${slot.done ? 'bg-emerald-700 border-emerald-700' : ''}"
+            style="${!slot.done ? 'border-color: var(--border-color);' : ''}">
+            ${slot.done ? '<svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+          </button>
+
+          <div class="flex-1 min-w-0 space-y-2">
+            <div class="flex items-center gap-2">
+              <input type="text" value="${escapeHtml(slot.time)}" onchange="updateSlotField(${idx}, 'time', this.value)"
+                class="input-clean text-xs font-extrabold px-2.5 py-1.5 rounded-lg w-32 shrink-0" placeholder="Time slot" />
+              <div class="flex items-center gap-1 ml-auto">
+                <input type="number" min="5" max="600" step="5" value="${m}" onchange="updateSlotField(${idx}, 'mins', this.value)"
+                  class="input-clean text-xs font-extrabold px-2 py-1.5 rounded-lg w-16 text-right" />
+                <span class="text-xs font-extrabold text-muted">min</span>
+              </div>
+            </div>
+            <input type="text" value="${escapeHtml(slot.topic)}" onchange="updateSlotField(${idx}, 'topic', this.value)"
+              class="input-clean w-full text-sm font-bold px-3 py-2 rounded-xl ${slot.done ? 'line-through' : ''}"
+              placeholder="What did you study in Slot ${idx + 1}?" />
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      const pct = totalMins > 0 ? Math.min(100, Math.round((doneMins / totalMins) * 100)) : 0;
+      document.getElementById('daily-progress-bar').style.width = `${pct}%`;
+      document.getElementById('daily-progress-pct').textContent = `${pct}%`;
+      document.getElementById('daily-progress-subtext').textContent = `${formatMinutes(doneMins)} / ${formatMinutes(totalMins)} completed`;
+      document.getElementById('daily-slots-done-text').textContent = `${doneSlots} of ${plan.slots.length} slots done`;
+      document.getElementById('daily-goal-compare').textContent = `Target: ${appState.settings.dailyHours}h`;
+    }
+
+    function formatMinutes(mins) {
+      return `${Math.floor(mins / 60)}h ${mins % 60}m`;
+    }
+
+    function shiftDailyDate(delta) {
+      currentDailyDate = addDays(currentDailyDate, delta);
+      renderDailyPage();
+    }
+
+    function adjustDailySlotCount(delta) {
+      const plan = ensureDailyPlanExists(currentDailyDate);
+      const newCount = plan.slots.length + delta;
+      if (newCount < 3 || newCount > 12) return;
+      if (delta > 0) plan.slots.push({ time: `Slot ${newCount}`, topic: "", mins: 60, done: false });
+      else plan.slots.pop();
+      persistState();
+      renderDailyPage();
+    }
+
+    function toggleSlotDone(idx) {
+      const plan = ensureDailyPlanExists(currentDailyDate);
+      plan.slots[idx].done = !plan.slots[idx].done;
+      persistState();
+      renderDailyPage();
+    }
+
+    function updateSlotField(idx, field, value) {
+      const plan = ensureDailyPlanExists(currentDailyDate);
+      if (field === 'mins') plan.slots[idx].mins = Math.max(0, parseInt(value, 10) || 0);
+      else plan.slots[idx][field] = value;
+      persistState();
+      renderDailyPage();
+    }
+
+    function copyYesterdaySlots() {
+      const prevPlan = appState.dailyPlans[addDays(currentDailyDate, -1)];
+      if (!prevPlan || !prevPlan.slots.length) {
+        showToast("No schedule on previous day");
+        return;
+      }
+      appState.dailyPlans[currentDailyDate] = { slots: prevPlan.slots.map(s => ({ ...s, done: false })) };
+      persistState();
+      renderDailyPage();
+      showToast("Copied previous day slots");
+    }
+
+    /*************************************************************************
+     * PAGE 3: EXAM-SPECIFIC PRACTICE (MAINS WRITING + SPEED CALCULATION BOX)
+     *************************************************************************/
+    let activePracticeArena = null;
+    let ibTimerSeconds = 900;
+    let ibTimerInterval = null;
+
+    function renderPracticePage() {
+      const examCfg = EXAM_CATALOG[appState.settings.activeExam] || EXAM_CATALOG.IB_ACIO;
+      document.getElementById('daily-ai-prompt-text').textContent = examCfg.aiPrompt;
+
+      if (!activePracticeArena) {
+        activePracticeArena = examCfg.defaultArena || 'descriptive';
+      }
+      switchPracticeArena(activePracticeArena);
+      renderIbDescriptiveContent();
+      initCalcBox();
+    }
+
+    function switchPracticeArena(arena) {
+      activePracticeArena = arena;
+      document.getElementById('arena-descriptive').classList.toggle('hidden', arena !== 'descriptive');
+      document.getElementById('arena-quant').classList.toggle('hidden', arena !== 'quant');
+
+      document.getElementById('arena-btn-descriptive').className = `flex-1 text-xs font-bold py-2 px-3 rounded-xl transition ${arena === 'descriptive' ? 'accent-bg shadow-xs' : 'text-muted'}`;
+      document.getElementById('arena-btn-quant').className = `flex-1 text-xs font-bold py-2 px-3 rounded-xl transition ${arena === 'quant' ? 'accent-bg shadow-xs' : 'text-muted'}`;
+    }
+
+    function copyDailyAiPrompt() {
+      const text = document.getElementById('daily-ai-prompt-text').textContent.trim();
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast("Prompt copied! Paste in Gemini/ChatGPT");
+    }
+
+    function countWords(str) {
+      const t = (str || "").trim();
+      return t ? t.split(/\s+/).length : 0;
+    }
+
+    function renderIbDescriptiveContent() {
+      const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+      const tip = IB_MAINS_TIPS[(dayOfYear + (appState.ibPractice.tipOffset || 0)) % IB_MAINS_TIPS.length];
+      document.getElementById('ib-tip-category').textContent = tip.cat;
+      document.getElementById('ib-tip-text').textContent = tip.text;
+
+      document.getElementById('precis-source').value = appState.ibPractice.precisSource || "";
+      document.getElementById('precis-title').value = appState.ibPractice.precisTitle || "";
+      document.getElementById('precis-answer').value = appState.ibPractice.precisAnswer || "";
+      document.getElementById('essay-custom-topic').value = appState.ibPractice.essayTopic || "";
+      document.getElementById('essay-answer').value = appState.ibPractice.essayAnswer || "";
+      document.getElementById('comp-passage-input').value = appState.ibPractice.compPassage || "";
+
+      const compBox = document.getElementById('comp-questions-container');
+      compBox.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const ans = (appState.ibPractice.compAnswers && appState.ibPractice.compAnswers[i]) || "";
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.value = ans;
+        inp.className = 'input-clean w-full rounded-xl px-3 py-2 text-xs font-medium';
+        inp.placeholder = `Answer ${i + 1} (2 Marks)...`;
+        inp.oninput = (e) => {
+          if (!appState.ibPractice.compAnswers) appState.ibPractice.compAnswers = ["","","","",""];
+          appState.ibPractice.compAnswers[i] = e.target.value;
+          persistState();
+        };
+        compBox.appendChild(inp);
+      }
+
+      handlePrecisInput();
+      handleEssayInput();
+      setIbMode(appState.ibPractice.mode || 'precis', true);
+    }
+
+    function nextIbTip() {
+      appState.ibPractice.tipOffset = (appState.ibPractice.tipOffset || 0) + 1;
+      persistState();
+      renderIbDescriptiveContent();
+    }
+
+    function setIbMode(mode, skipReset = false) {
+      appState.ibPractice.mode = mode;
+      persistState();
+      ['precis', 'essay', 'comp', 'mock'].forEach(m => {
+        const btn = document.getElementById(`ib-tab-${m}`);
+        if (btn) btn.className = `ib-mode-btn shrink-0 text-xs font-bold px-3 py-2 rounded-xl transition ${m === mode ? 'accent-bg shadow-xs' : 'subtle-surface text-muted'}`;
+      });
+      document.getElementById('ib-panel-precis').classList.toggle('hidden', !(mode === 'precis' || mode === 'mock'));
+      document.getElementById('ib-panel-essay').classList.toggle('hidden', !(mode === 'essay' || mode === 'mock'));
+      document.getElementById('ib-panel-comp').classList.toggle('hidden', !(mode === 'comp' || mode === 'mock'));
+
+      if (!skipReset) {
+        clearInterval(ibTimerInterval);
+        ibTimerInterval = null;
+        document.getElementById('ib-timer-start-btn').textContent = 'Start';
+        ibTimerSeconds = mode === 'precis' ? 900 : mode === 'essay' ? 2100 : mode === 'comp' ? 600 : 3600;
+        updateIbTimerDisplay();
+      }
+    }
+
+    function updateIbTimerDisplay() {
+      document.getElementById('ib-timer-display').textContent = `${String(Math.floor(ibTimerSeconds / 60)).padStart(2, '0')}:${String(ibTimerSeconds % 60).padStart(2, '0')}`;
+    }
+
+    function toggleIbTimer() {
+      const btn = document.getElementById('ib-timer-start-btn');
+      if (ibTimerInterval) {
+        clearInterval(ibTimerInterval);
+        ibTimerInterval = null;
+        btn.textContent = 'Resume';
+      } else {
+        btn.textContent = 'Pause';
+        ibTimerInterval = setInterval(() => {
+          if (ibTimerSeconds > 0) {
+            ibTimerSeconds--;
+            updateIbTimerDisplay();
+          } else {
+            clearInterval(ibTimerInterval);
+            ibTimerInterval = null;
+            btn.textContent = 'Start';
+            showToast("Time is up!");
+          }
+        }, 1000);
+      }
+    }
+
+    function resetIbTimer() { setIbMode(appState.ibPractice.mode || 'precis', false); }
+
+    function handlePrecisInput() {
+      const srcWc = countWords(document.getElementById('precis-source').value);
+      const ansWc = countWords(document.getElementById('precis-answer').value);
+      document.getElementById('precis-source-wc').textContent = `Passage: ${srcWc} words`;
+      document.getElementById('precis-wc-badge').textContent = `${ansWc} / 100 words`;
+      saveIbDrafts();
+    }
+
+    function handleEssayInput() {
+      const wc = countWords(document.getElementById('essay-answer').value);
+      document.getElementById('essay-wc-badge').textContent = `${wc} / 400 words`;
+      saveIbDrafts();
+    }
+
+    function cycleSamplePassage() {
+      const next = ((appState.ibPractice.passageIdx || 0) + 1) % SAMPLE_PRECIS_PASSAGES.length;
+      appState.ibPractice.passageIdx = next;
+      document.getElementById('precis-source').value = SAMPLE_PRECIS_PASSAGES[next];
+      handlePrecisInput();
+    }
+
+    function pickRandomEssayTopic() {
+      const topics = [
+        "Cyber Warfare and AI: New Frontiers in India's National Security",
+        "Border Infrastructure Development and Strategic Stability",
+        "India's Neighbourhood First Policy in a Multipolar World",
+        "Social Media Disinformation and Democratic Resilience"
+      ];
+      document.getElementById('essay-custom-topic').value = topics[Math.floor(Math.random() * topics.length)];
+      saveIbDrafts();
+    }
+
+    function saveIbDrafts() {
+      appState.ibPractice.precisSource = document.getElementById('precis-source').value;
+      appState.ibPractice.precisTitle = document.getElementById('precis-title').value;
+      appState.ibPractice.precisAnswer = document.getElementById('precis-answer').value;
+      appState.ibPractice.essayTopic = document.getElementById('essay-custom-topic').value;
+      appState.ibPractice.essayAnswer = document.getElementById('essay-answer').value;
+      appState.ibPractice.compPassage = document.getElementById('comp-passage-input').value;
+      persistState();
+    }
+
+    function saveToArchive(type) {
+      showToast(`${type} draft saved locally!`);
+    }
+
+    /* ----- SPEED CALCULATION & ARITHMETIC BOOSTER ENGINE ----- */
+    let calcMode = 'mixed';
+    let calcCurrentAnswer = "360";
+    let calcTyped = "";
+    let calcStreak = 0;
+    let calcSessionSolved = 0;
+    let calcQuestionStartMs = Date.now();
+
+    function initCalcBox() {
+      setCalcMode(calcMode);
+      updateCalcStatsUI();
+    }
+
+    function setCalcMode(mode) {
+      calcMode = mode;
+      ['mixed', 'percent', 'squares', 'bodmas'].forEach(m => {
+        const btn = document.getElementById(`calc-mode-${m}`);
+        if (btn) btn.className = `calc-mode-btn shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl transition ${m === mode ? 'accent-bg' : 'subtle-surface text-muted'}`;
+      });
+      generateCalcQuestion();
+    }
+
+    function generateCalcQuestion() {
+      calcTyped = "";
+      renderCalcTyped();
+      calcQuestionStartMs = Date.now();
+
+      const pick = calcMode === 'mixed'
+        ? ['percent', 'squares', 'bodmas'][Math.floor(Math.random() * 3)]
+        : calcMode;
+
+      let qText = "";
+      let ans = 0;
+      let hint = "Mental Speed";
+
+      if (pick === 'squares') {
+        if (Math.random() > 0.35) {
+          const n = Math.floor(Math.random() * 34) + 12; // 12 to 45
+          qText = `${n}² = ?`;
+          ans = n * n;
+          hint = "Square Drill";
+        } else {
+          const n = Math.floor(Math.random() * 14) + 6; // 6 to 19
+          qText = `${n}³ = ?`;
+          ans = n * n * n;
+          hint = "Cube Drill";
+        }
+      } else if (pick === 'percent') {
+        const pairs = [
+          { p: "12.5%", d: 8 }, { p: "16.67%", d: 6 }, { p: "14.28%", d: 7 },
+          { p: "25%", d: 4 }, { p: "37.5%", d: 8, m: 3 }, { p: "62.5%", d: 8, m: 5 }, { p: "15%", d: 20, m: 3 }
+        ];
+        const item = pairs[Math.floor(Math.random() * pairs.length)];
+        const mult = Math.floor(Math.random() * 18) + 4;
+        const base = item.d * mult;
+        ans = mult * (item.m || 1);
+        qText = `${item.p} of ${base} = ?`;
+        hint = "Fraction Shortcut";
+      } else {
+        const a = Math.floor(Math.random() * 24) + 12;
+        const b = Math.floor(Math.random() * 18) + 11;
+        qText = `${a} × ${b} = ?`;
+        ans = a * b;
+        hint = "Fast Multiplication";
+      }
+
+      calcCurrentAnswer = String(ans);
+      document.getElementById('calc-question-hint').textContent = hint;
+      document.getElementById('calc-question-text').textContent = qText;
+    }
+
+    function pressCalcKey(key) {
+      if (key === 'C') {
+        calcTyped = "";
+        renderCalcTyped();
+        return;
+      }
+      if (calcTyped.length >= 7) return;
+      calcTyped += key;
+      renderCalcTyped();
+
+      // Auto-check as soon as typed length matches answer length
+      if (calcTyped === calcCurrentAnswer) {
+        const elapsed = Date.now() - calcQuestionStartMs;
+        calcStreak++;
+        calcSessionSolved++;
+        appState.quantStats.totalSolved = (appState.quantStats.totalSolved || 0) + 1;
+        appState.quantStats.totalTimeMs = (appState.quantStats.totalTimeMs || 0) + elapsed;
+        if (calcStreak > (appState.quantStats.bestStreak || 0)) {
+          appState.quantStats.bestStreak = calcStreak;
+        }
+        persistState();
+        updateCalcStatsUI();
+        setTimeout(() => generateCalcQuestion(), 140);
+      }
+    }
+
+    function skipCalcQuestion() {
+      calcStreak = 0;
+      updateCalcStatsUI();
+      generateCalcQuestion();
+    }
+
+    function renderCalcTyped() {
+      const box = document.getElementById('calc-user-input');
+      if (!calcTyped) {
+        box.innerHTML = `<span class="opacity-35 text-sm font-sans font-bold">Tap digits below</span>`;
+      } else {
+        box.textContent = calcTyped;
+      }
+    }
+
+    function updateCalcStatsUI() {
+      const best = appState.quantStats.bestStreak || 0;
+      const solved = appState.quantStats.totalSolved || 0;
+      const avgSec = solved > 0 ? ((appState.quantStats.totalTimeMs || 0) / solved / 1000).toFixed(1) : "0.0";
+      document.getElementById('calc-best-streak').textContent = `Best Streak: ${best}`;
+      document.getElementById('calc-avg-speed').textContent = `Avg: ${avgSec}s / Q`;
+      document.getElementById('calc-streak-badge').textContent = `Streak: ${calcStreak}`;
+      document.getElementById('calc-score-badge').textContent = `Session: ${calcSessionSolved}`;
+    }
+
+    /*************************************************************************
+     * PAGE 4: OFFICIAL EXAM SYLLABUS TRACKER (SUBJECT-WISE COMPLETION)
+     *************************************************************************/
+    function ensureSyllabusLoaded(examKey) {
+      if (!appState.syllabusProgress[examKey]) {
+        appState.syllabusProgress[examKey] = buildSyllabusStateForExam(examKey);
+        persistState();
+      }
+      return appState.syllabusProgress[examKey];
+    }
+
+    function renderSyllabusPage() {
+      const examKey = appState.settings.activeExam || "IB_ACIO";
+      const examCfg = EXAM_CATALOG[examKey] || EXAM_CATALOG.IB_ACIO;
+      const sylData = ensureSyllabusLoaded(examKey);
+
+      document.getElementById('syl-group-badge').textContent = examCfg.group;
+      document.getElementById('syl-exam-title').textContent = examCfg.fullName;
+
+      // Update filter button styles
+      ['all', 'remaining', 'done'].forEach(f => {
+        const btn = document.getElementById(`syl-filter-${f}`);
+        btn.className = `text-xs font-bold px-3 py-1.5 rounded-xl transition ${sylFilter === f ? 'accent-bg' : 'card-surface text-muted'}`;
+      });
+
+      // Populate subject select for custom topic addition
+      const subjSel = document.getElementById('syl-add-subj-select');
+      subjSel.innerHTML = '';
+      Object.keys(sylData).forEach(subj => {
+        const opt = document.createElement('option');
+        opt.value = subj;
+        opt.textContent = subj;
+        subjSel.appendChild(opt);
+      });
+
+      const summaryList = document.getElementById('syl-subject-summary-list');
+      const accordion = document.getElementById('syl-subjects-accordion');
+      summaryList.innerHTML = '';
+      accordion.innerHTML = '';
+
+      let grandTotal = 0;
+      let grandDone = 0;
+
+      Object.entries(sylData).forEach(([subject, topics]) => {
+        const subTotal = topics.length;
+        const subDone = topics.filter(t => t.done).length;
+        const subRem = subTotal - subDone;
+        const subPct = subTotal > 0 ? Math.round((subDone / subTotal) * 100) : 0;
+
+        grandTotal += subTotal;
+        grandDone += subDone;
+
+        // 1. Subject-Wise Summary Progress Bar Row
+        const sumRow = document.createElement('div');
+        sumRow.className = 'space-y-1';
+        sumRow.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold truncate pr-2">${escapeHtml(subject)}</span>
+            <span class="shrink-0 font-extrabold text-[11px]">
+              <span class="text-emerald-600 dark:text-emerald-400">${subDone} Done</span> • 
+              <span class="text-red-600 dark:text-red-400">${subRem} Left</span>
+            </span>
+          </div>
+          <div class="w-full h-2 rounded-full subtle-surface overflow-hidden">
+            <div class="h-full rounded-full accent-bg transition-all duration-300" style="width: ${subPct}%;"></div>
+          </div>
+        `;
+        summaryList.appendChild(sumRow);
+
+        // 2. Interactive Topic Checklist Card per Subject
+        const visibleTopics = topics
+          .map((t, idx) => ({ ...t, idx }))
+          .filter(t => sylFilter === 'all' ? true : sylFilter === 'done' ? t.done : !t.done);
+
+        const card = document.createElement('div');
+        card.className = 'card-surface rounded-2xl p-4 shadow-sm space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--border-color);">
+            <h4 class="text-xs font-extrabold uppercase tracking-wide">${escapeHtml(subject)}</h4>
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md accent-soft-bg">${subDone}/${subTotal} (${subPct}%)</span>
+          </div>
+        `;
+
+        if (!visibleTopics.length) {
+          const empty = document.createElement('p');
+          empty.className = 'text-xs font-medium text-muted py-1';
+          empty.textContent = sylFilter === 'done' ? 'No topics completed in this subject yet.' : 'All topics completed in this subject!';
+          card.appendChild(empty);
+        } else {
+          visibleTopics.forEach(t => {
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'w-full text-left flex items-center gap-2.5 py-1.5 rounded-xl active:scale-[0.99] transition';
+            row.onclick = () => toggleSyllabusTopic(examKey, subject, t.idx);
+            row.innerHTML = `
+              <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${t.done ? 'bg-emerald-700 border-emerald-700' : ''}"
+                style="${!t.done ? 'border-color: var(--border-color);' : ''}">
+                ${t.done ? '<svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+              </span>
+              <span class="text-xs font-bold flex-1 ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.name)}</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${t.done ? 'bg-emerald-700/15 text-emerald-700 dark:text-emerald-400' : 'subtle-surface text-muted'}">
+                ${t.done ? 'Completed' : 'Pending'}
+              </span>
+            `;
+            card.appendChild(row);
+          });
+        }
+        accordion.appendChild(card);
+      });
+
+      const grandRem = grandTotal - grandDone;
+      const grandPct = grandTotal > 0 ? Math.round((grandDone / grandTotal) * 100) : 0;
+      document.getElementById('syl-total-count').textContent = grandTotal;
+      document.getElementById('syl-done-count').textContent = grandDone;
+      document.getElementById('syl-rem-count').textContent = grandRem;
+      document.getElementById('syl-overall-pct').textContent = `${grandPct}%`;
+      document.getElementById('syl-overall-bar').style.width = `${grandPct}%`;
+    }
+
+    function toggleSyllabusTopic(examKey, subject, idx) {
+      const item = appState.syllabusProgress[examKey][subject][idx];
+      item.done = !item.done;
+      persistState();
+      renderSyllabusPage();
+      if (item.done) showToast(`Completed: ${item.name}`);
+    }
+
+    function setSylFilter(f) {
+      sylFilter = f;
+      renderSyllabusPage();
+    }
+
+    function toggleAddSylTopicBox() {
+      document.getElementById('syl-add-box').classList.toggle('hidden');
+    }
+
+    function addCustomSyllabusTopic() {
+      const examKey = appState.settings.activeExam || "IB_ACIO";
+      const subj = document.getElementById('syl-add-subj-select').value;
+      const name = document.getElementById('syl-add-topic-input').value.trim();
+      if (!name || !subj) return;
+      appState.syllabusProgress[examKey][subj].push({
+        id: `${examKey}_custom_${Date.now()}`,
+        name,
+        done: false
+      });
+      document.getElementById('syl-add-topic-input').value = '';
+      persistState();
+      renderSyllabusPage();
+      showToast("Topic added to syllabus");
+    }
+
+    /*************************************************************************
+     * PAGE 5: STUDY TOOLS (FOCUS, NOTES, NEXT-DAY PLANNER)
+     *************************************************************************/
+    let focusTotalSeconds = 1500;
+    let focusRemainingSeconds = 1500;
+    let focusTimerInterval = null;
+
+    function renderHubPage() {
+      const today = getLocalDateStr();
+      if (appState.studyHub.focusLastDate !== today) {
+        appState.studyHub.focusSessionsToday = 0;
+        appState.studyHub.focusLastDate = today;
+        persistState();
+      }
+      document.getElementById('focus-sessions-count').textContent = `${appState.studyHub.focusSessionsToday} sessions`;
+      renderNotesList();
+      renderNextDayPlanner();
+      setHubSubtab(window._activeHubSubtab || 'focus');
+    }
+
+    function setHubSubtab(sub) {
+      window._activeHubSubtab = sub;
+      ['focus', 'notes', 'nextday'].forEach(id => {
+        document.getElementById(`hub-panel-${id}`).classList.toggle('hidden', id !== sub);
+        document.getElementById(`hub-btn-${id}`).className = `hub-sub-btn shrink-0 text-xs font-bold px-3.5 py-2 rounded-xl transition ${id === sub ? 'accent-bg shadow-xs' : 'card-surface text-muted'}`;
+      });
+    }
+
+    function setFocusPreset(mins) {
+      clearInterval(focusTimerInterval);
+      focusTimerInterval = null;
+      document.getElementById('focus-start-btn').textContent = 'Start Focus';
+      focusTotalSeconds = mins * 60;
+      focusRemainingSeconds = mins * 60;
+      updateFocusVisuals();
+    }
+
+    function toggleFocusTimer() {
+      const btn = document.getElementById('focus-start-btn');
+      if (focusTimerInterval) {
+        clearInterval(focusTimerInterval);
+        focusTimerInterval = null;
+        btn.textContent = 'Resume';
+      } else {
+        btn.textContent = 'Pause';
+        focusTimerInterval = setInterval(() => {
+          if (focusRemainingSeconds > 0) {
+            focusRemainingSeconds--;
+            updateFocusVisuals();
+          } else {
+            clearInterval(focusTimerInterval);
+            focusTimerInterval = null;
+            btn.textContent = 'Start Focus';
+            appState.studyHub.focusSessionsToday++;
+            persistState();
+            document.getElementById('focus-sessions-count').textContent = `${appState.studyHub.focusSessionsToday} sessions`;
+            showToast("Focus session complete!");
+          }
+        }, 1000);
+      }
+    }
+
+    function resetFocusTimer() {
+      clearInterval(focusTimerInterval);
+      focusTimerInterval = null;
+      document.getElementById('focus-start-btn').textContent = 'Start Focus';
+      focusRemainingSeconds = focusTotalSeconds;
+      updateFocusVisuals();
+    }
+
+    function updateFocusVisuals() {
+      document.getElementById('focus-timer-text').textContent = `${String(Math.floor(focusRemainingSeconds / 60)).padStart(2, '0')}:${String(focusRemainingSeconds % 60).padStart(2, '0')}`;
+      const ratio = focusTotalSeconds > 0 ? (focusTotalSeconds - focusRemainingSeconds) / focusTotalSeconds : 0;
+      document.getElementById('focus-ring-progress').style.strokeDashoffset = 326.72 * ratio;
+    }
+
+    function addStudyNote() {
+      const tag = document.getElementById('note-tag-input').value;
+      const text = document.getElementById('note-text-input').value.trim();
+      if (!text) return;
+      appState.studyHub.notes.unshift({ id: Date.now(), tag, text, date: getLocalDateStr() });
+      document.getElementById('note-text-input').value = '';
+      persistState();
+      renderNotesList();
+      showToast("Note saved");
+    }
+
+    function deleteStudyNote(id) {
+      appState.studyHub.notes = appState.studyHub.notes.filter(x => x.id !== id);
+      persistState();
+      renderNotesList();
+    }
+
+    function renderNotesList() {
+      const container = document.getElementById('notes-list-container');
+      container.innerHTML = '';
+      appState.studyHub.notes.forEach(n => {
+        const card = document.createElement('div');
+        card.className = 'card-surface rounded-2xl p-3 space-y-1';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md accent-soft-bg">${escapeHtml(n.tag)}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold text-muted">${n.date}</span>
+              <button onclick="deleteStudyNote(${n.id})" class="text-xs font-bold text-muted hover:text-red-500">✕</button>
+            </div>
+          </div>
+          <p class="text-xs font-medium leading-relaxed pt-0.5">${escapeHtml(n.text)}</p>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderNextDayPlanner() {
+      const tomorrowStr = addDays(getLocalDateStr(), 1);
+      document.getElementById('nextday-date-subtitle').textContent = `Drafting for ${tomorrowStr}`;
+      const nd = appState.studyHub.nextDay;
+      document.getElementById('nd-prio-1').value = nd.priorities[0] || "";
+      document.getElementById('nd-prio-2').value = nd.priorities[1] || "";
+      document.getElementById('nd-prio-3').value = nd.priorities[2] || "";
+
+      const list = document.getElementById('nextday-slots-list');
+      list.innerHTML = '';
+      nd.slots.forEach((s, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-1.5';
+        row.innerHTML = `
+          <input type="text" value="${escapeHtml(s.time)}" onchange="updateNextDaySlot(${idx}, 'time', this.value)"
+            class="input-clean rounded-xl px-2.5 py-2 text-xs font-bold w-28 shrink-0" />
+          <input type="text" value="${escapeHtml(s.topic)}" onchange="updateNextDaySlot(${idx}, 'topic', this.value)"
+            class="input-clean rounded-xl px-2.5 py-2 text-xs font-bold flex-1 min-w-0" />
+          <input type="number" value="${s.mins}" onchange="updateNextDaySlot(${idx}, 'mins', this.value)"
+            class="input-clean rounded-xl px-2 py-2 text-xs font-extrabold w-14 text-right shrink-0" />
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function saveNextDayDraft() {
+      appState.studyHub.nextDay.priorities = [
+        document.getElementById('nd-prio-1').value,
+        document.getElementById('nd-prio-2').value,
+        document.getElementById('nd-prio-3').value
+      ];
+      persistState();
+    }
+
+    function updateNextDaySlot(idx, field, val) {
+      if (field === 'mins') appState.studyHub.nextDay.slots[idx].mins = parseInt(val, 10) || 60;
+      else appState.studyHub.nextDay.slots[idx][field] = val;
+      persistState();
+    }
+
+    function pushNextDayToDaily() {
+      const tomorrowStr = addDays(getLocalDateStr(), 1);
+      appState.dailyPlans[tomorrowStr] = { slots: appState.studyHub.nextDay.slots.map(s => ({ ...s, done: false })) };
+      persistState();
+      currentDailyDate = tomorrowStr;
+      switchTab('daily');
+      showToast("Synced to Tomorrow's Daily Planner!");
+    }
+
+    /*************************************************************************
+     * PAGE 6: SETTINGS & EXAM SWITCHER
+     *************************************************************************/
+    function renderSettingsPage() {
+      const s = appState.settings;
+      const examCfg = EXAM_CATALOG[s.activeExam] || EXAM_CATALOG.IB_ACIO;
+
+      document.getElementById('setting-exam-selector').value = s.activeExam || "IB_ACIO";
+      document.getElementById('setting-exam-group-badge').textContent = `${examCfg.group} • ${examCfg.shortName}`;
+
+      document.getElementById('setting-user-name').value = s.userName;
+      document.getElementById('setting-user-motto').value = s.userMotto;
+      document.getElementById('setting-daily-hours').value = s.dailyHours;
+      document.getElementById('setting-default-slots').value = s.defaultSlots;
+
+      const initials = (s.userName || "TP").split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+      document.getElementById('profile-avatar').textContent = initials || "TP";
+
+      document.getElementById('theme-btn-light').className = `text-xs font-bold px-3 py-1.5 rounded-lg transition ${s.theme === 'light' ? 'accent-bg' : 'text-muted'}`;
+      document.getElementById('theme-btn-dark').className = `text-xs font-bold px-3 py-1.5 rounded-lg transition ${s.theme === 'dark' ? 'accent-bg' : 'text-muted'}`;
+
+      document.querySelectorAll('.accent-swatch').forEach(btn => {
+        btn.style.borderColor = btn.getAttribute('data-color').toLowerCase() === s.accent.toLowerCase() ? 'var(--accent)' : 'transparent';
+      });
+    }
+
+    function changeSelectedExam(examKey) {
+      const cfg = EXAM_CATALOG[examKey] || EXAM_CATALOG.IB_ACIO;
+      appState.settings.activeExam = examKey;
+      appState.countdown.title = `${cfg.fullName} Target`;
+      activePracticeArena = cfg.defaultArena;
+      ensureSyllabusLoaded(examKey);
+      persistState();
+      updateHeaderMeta();
+      renderSettingsPage();
+      showToast(`Switched to ${cfg.shortName} (${cfg.group})`);
+    }
+
+    function saveSettings() {
+      appState.settings.userName = document.getElementById('setting-user-name').value.trim() || "Aspirant";
+      appState.settings.userMotto = document.getElementById('setting-user-motto').value.trim() || "Focused & Consistent";
+      appState.settings.dailyHours = parseFloat(document.getElementById('setting-daily-hours').value) || 6;
+      const slotsVal = parseInt(document.getElementById('setting-default-slots').value, 10) || 7;
+      appState.settings.defaultSlots = Math.min(10, Math.max(4, slotsVal));
+      persistState();
+      renderSettingsPage();
+      updateHeaderMeta();
+      showToast("Settings saved");
+    }
+
+    function setThemeMode(mode) {
+      appState.settings.theme = mode;
+      persistState();
+      applyThemeAndAccent();
+      renderSettingsPage();
+    }
+
+    function setAccentColor(hex) {
+      appState.settings.accent = hex;
+      persistState();
+      applyThemeAndAccent();
+      renderSettingsPage();
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ThePlanner_Backup_${getLocalDateStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Backup downloaded!");
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && imported.settings && imported.countdown) {
+            appState = imported;
+            persistState();
+            applyThemeAndAccent();
+            updateHeaderMeta();
+            renderSettingsPage();
+            showToast("Backup restored!");
+          } else {
+            showToast("Invalid backup file");
+          }
+        } catch (err) {
+          showToast("Could not read file");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function promptResetAllData() {
+      document.getElementById('confirm-title').textContent = "Reset All Data?";
+      document.getElementById('confirm-message').textContent = "This will erase all locally saved blocks, study logs, and syllabus ticks on this phone.";
+      document.getElementById('confirm-yes-btn').onclick = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        appState = createDefaultState();
+        persistState();
+        applyThemeAndAccent();
+        updateHeaderMeta();
+        renderSettingsPage();
+        closeConfirmModal();
+        showToast("App reset to defaults");
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyThemeAndAccent();
+      updateHeaderMeta();
+      renderBlocksPage();
+    });
+  </script>
+</body>
+</html>
