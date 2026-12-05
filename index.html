@@ -1,0 +1,2810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F7F6F2" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="The Planner" />
+  <title>The Planner</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234A7C59'/%3E%3Crect x='22' y='24' width='22' height='22' rx='5' fill='%23F7F6F2'/%3E%3Crect x='56' y='24' width='22' height='22' rx='5' fill='%23F7F6F2' opacity='0.5'/%3E%3Crect x='22' y='56' width='22' height='22' rx='5' fill='%23F7F6F2' opacity='0.8'/%3E%3Cpath d='M58 67l6 6 14-14' stroke='%23F7F6F2' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234A7C59'/%3E%3Crect x='22' y='24' width='22' height='22' rx='5' fill='%23F7F6F2'/%3E%3Crect x='56' y='24' width='22' height='22' rx='5' fill='%23F7F6F2' opacity='0.5'/%3E%3Crect x='22' y='56' width='22' height='22' rx='5' fill='%23F7F6F2' opacity='0.8'/%3E%3Cpath d='M58 67l6 6 14-14' stroke='%23F7F6F2' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-main: #F7F6F2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EFEDE7;
+      --border-color: #E2DFD7;
+      --text-primary: #181C1A;
+      --text-secondary: #5C635E;
+      --accent: #4A7C59;
+      --accent-soft: rgba(74, 124, 89, 0.13);
+      --accent-text: #FFFFFF;
+      --danger-red: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.09);
+      --warn-bg: rgba(217, 119, 6, 0.14);
+      --warn-border: #D97706;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #121413;
+      --bg-card: #1B1E1D;
+      --bg-subtle: #242A27;
+      --border-color: #2E3531;
+      --text-primary: #F2F0EA;
+      --text-secondary: #9CA39F;
+      --accent: #6BB77B;
+      --accent-soft: rgba(107, 183, 123, 0.2);
+      --accent-text: #101412;
+      --danger-red: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-border: #F59E0B;
+      --nav-bg: rgba(27, 30, 29, 0.94);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    .font-serif-editor { font-family: 'Lora', Georgia, serif; }
+    .card-surface { background-color: var(--bg-card); border: 1px solid var(--border-color); }
+    .subtle-surface { background-color: var(--bg-subtle); border: 1px solid var(--border-color); }
+    .text-muted { color: var(--text-secondary); }
+    .accent-bg { background-color: var(--accent); color: var(--accent-text); }
+    .accent-soft-bg { background-color: var(--accent-soft); color: var(--accent); }
+    .accent-text { color: var(--accent); }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-fade { animation: fadeIn 0.18s ease-out forwards; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .ring-transition { transition: stroke-dashoffset 0.35s ease; }
+
+    input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    .modal-backdrop {
+      background-color: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+    }
+
+    .pb-safe-nav { padding-bottom: calc(84px + env(safe-area-inset-bottom, 12px)); }
+    .bottom-nav-bar {
+      background-color: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-color);
+      padding-bottom: env(safe-area-inset-bottom, 6px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- TOP HEADER (TAP LEFT AREA TO EDIT TITLE / SUBTITLE / EXAM NAME) -->
+  <header class="sticky top-0 z-30 px-4 py-2.5 flex items-center justify-between border-b" style="background-color: var(--bg-main); border-color: var(--border-color);">
+    <div onclick="openHeaderEditModal()" class="flex items-center gap-2.5 min-w-0 cursor-pointer flex-1 pr-2">
+      <div class="w-9 h-9 rounded-xl accent-bg flex items-center justify-center shadow-sm shrink-0">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <h1 id="header-app-title" class="text-base font-extrabold tracking-tight leading-none truncate">The Planner</h1>
+          <span id="header-exam-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full accent-soft-bg uppercase tracking-wider shrink-0">IB ACIO</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="text-muted shrink-0">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+        </div>
+        <p id="header-subtitle" class="text-[11px] text-muted mt-0.5 font-medium truncate">Focused & Consistent • Loading...</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold accent-soft-bg" title="Study Streak">
+        <span>🔥</span>
+        <span id="streak-count">0d</span>
+      </div>
+      <button type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl card-surface flex items-center justify-center text-muted hover:opacity-80 active:scale-95 transition" title="Toggle Dark/Light Theme">
+        <svg id="theme-icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg id="theme-icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ACTIVE SESSION FLOATING BAR (WHEN LIVE TIMER IS RUNNING) -->
+  <div id="live-session-banner" class="hidden sticky top-[57px] z-20 px-4 py-2 border-b shadow-sm flex items-center justify-between gap-2" style="background-color: var(--bg-card); border-color: var(--accent);">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+      <div class="min-w-0">
+        <p id="live-banner-title" class="text-xs font-bold truncate">Active Study Block</p>
+        <p id="live-banner-meta" class="text-[10px] text-muted truncate">Tag • Elapsed</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <span id="live-banner-clock" class="text-sm font-extrabold font-mono accent-text px-2">00:00</span>
+      <button type="button" onclick="logActiveSessionNow()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold accent-bg shadow-sm active:scale-95 transition">Log Now ✓</button>
+      <button type="button" onclick="cancelActiveSession()" class="p-1.5 rounded-lg subtle-surface text-muted text-xs" title="Discard">✕</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main id="app-content" class="max-w-3xl mx-auto px-4 pt-3.5 pb-safe-nav">
+
+    <!-- ==================== TAB 1: BLOCKS (EDITABLE HOME SCREEN) ==================== -->
+    <section id="tab-blocks" class="tab-section space-y-4">
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <span id="goal-exam-badge" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full accent-soft-bg mb-1">GROUP B • INTELLIGENCE</span>
+            <div onclick="openHeaderEditModal()" class="flex items-center gap-1.5 cursor-pointer group">
+              <h2 id="goal-title-display" class="text-lg font-extrabold leading-snug truncate">IB ACIO Grade-II / Executive</h2>
+              <span class="text-xs text-muted">✎</span>
+            </div>
+          </div>
+          <button type="button" onclick="markTodayBlockDone()" class="px-3 py-2 rounded-xl text-xs font-bold accent-bg shadow-sm active:scale-95 transition shrink-0">
+            Mark Today Done
+          </button>
+        </div>
+
+        <!-- Large Red Days Remaining Hero Banner -->
+        <div class="py-3.5 px-4 rounded-2xl text-center border" style="background-color: var(--danger-soft); border-color: rgba(220,38,38,0.25);">
+          <div id="days-left-number" class="text-5xl font-black tracking-tight leading-none" style="color: var(--danger-red);">--</div>
+          <div class="text-[11px] font-extrabold uppercase tracking-widest mt-1.5" style="color: var(--danger-red);">Days Remaining For Exam</div>
+        </div>
+
+        <!-- Direct Editable Start Date & Target Exam Date on Home Screen -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-muted mb-1">Start Date</label>
+            <input type="date" id="home-start-date" onchange="updateHomeDates()" class="!py-2 !px-2.5 !text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-muted mb-1">Target Exam Date</label>
+            <input type="date" id="home-target-date" onchange="updateHomeDates()" class="!py-2 !px-2.5 !text-xs font-bold" />
+          </div>
+        </div>
+
+        <!-- Secondary Stats & Progress Bar -->
+        <div class="pt-2 border-t flex items-center justify-between text-xs" style="border-color: var(--border-color);">
+          <div>
+            <span class="text-muted">Completed: </span>
+            <strong id="blocks-completed-count" class="font-extrabold accent-text">0</strong>
+            <span class="text-muted"> / <span id="blocks-total-count">0</span> days (<span id="blocks-pct-label">0%</span>)</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="flex items-center gap-1 text-muted font-semibold"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background-color: var(--accent);"></span> Done</span>
+            <span class="flex items-center gap-1 text-muted font-semibold"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background-color: var(--danger-red);"></span> Missed</span>
+          </div>
+        </div>
+        <div class="w-full h-2.5 rounded-full overflow-hidden" style="background-color: var(--bg-subtle);">
+          <div id="blocks-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
+        </div>
+      </div>
+
+      <!-- Countdown Day-Blocks Grid -->
+      <div class="card-surface rounded-2xl p-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-muted">Countdown Day-Blocks</h3>
+            <p class="text-[11px] text-muted">Tap any block to cycle: Done → Missed → Clear</p>
+          </div>
+          <button type="button" onclick="scrollToTodayBlock()" class="text-xs font-bold accent-text hover:underline">Jump to Today ↓</button>
+        </div>
+        <div id="blocks-grid" class="grid grid-cols-7 sm:grid-cols-10 gap-1.5 max-h-[380px] overflow-y-auto pr-0.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DAILY (TIMETUNE STUDY TIMELINE) ==================== -->
+    <section id="tab-daily" class="tab-section hidden space-y-4">
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold">Study Timeline</h2>
+            <p id="daily-summary-subtitle" class="text-xs text-muted mt-0.5">0h 0m logged • 0/0 sessions done</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openTemplateModal()" class="px-2.5 py-2 rounded-xl text-xs font-bold subtle-surface hover:opacity-80 transition flex items-center gap-1">
+              <span>📋</span><span>Templates</span>
+            </button>
+            <button type="button" onclick="openSlotModal()" class="px-3 py-2 rounded-xl text-xs font-bold accent-bg shadow-sm active:scale-95 transition">
+              + Add Study
+            </button>
+          </div>
+        </div>
+
+        <!-- Date Strip -->
+        <div class="flex items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border-color);">
+          <button type="button" onclick="shiftDailyDate(-1)" class="w-8 h-8 rounded-lg subtle-surface flex items-center justify-center text-sm font-bold">‹</button>
+          <div class="flex items-center gap-2">
+            <input type="date" id="daily-date-picker" onchange="selectDailyDate(this.value)" class="!py-1 !px-2.5 !text-xs font-bold !w-auto" />
+            <button type="button" onclick="selectDailyDate(getTodayISO())" class="text-[11px] font-bold px-2.5 py-1 rounded-lg accent-soft-bg">Today</button>
+          </div>
+          <button type="button" onclick="shiftDailyDate(1)" class="w-8 h-8 rounded-lg subtle-surface flex items-center justify-center text-sm font-bold">›</button>
+        </div>
+
+        <!-- Planned vs Logged Bar -->
+        <div>
+          <div class="flex justify-between text-[11px] font-bold mb-1">
+            <span class="text-muted">Planned vs Logged Study</span>
+            <span id="daily-hours-ratio" class="accent-text">0h / 0h</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full overflow-hidden" style="background-color: var(--bg-subtle);">
+            <div id="daily-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TimeTune-Style Timeline Container -->
+      <div id="daily-slots-container" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: PRACTICE (BOTH MAINS & MATH ALWAYS ACCESSIBLE) ==================== -->
+    <section id="tab-practice" class="tab-section hidden space-y-4">
+      <!-- Sub-Mode Switcher (Both Always Available) -->
+      <div class="flex p-1 rounded-xl subtle-surface">
+        <button type="button" onclick="switchPracticeSub('mains')" id="sub-btn-mains" class="flex-1 py-2 text-xs font-extrabold rounded-lg transition">✍️ Descriptive / Mains</button>
+        <button type="button" onclick="switchPracticeSub('math')" id="sub-btn-math" class="flex-1 py-2 text-xs font-extrabold rounded-lg transition">⚡ Quant & Speed Math</button>
+      </div>
+
+      <!-- SUB-SECTION A: DESCRIPTIVE / MAINS WRITING + DAILY AI PROMPT GENERATOR -->
+      <div id="practice-sub-mains" class="space-y-3">
+        <!-- Ready-to-Copy Daily AI Prompt Box (From Old App) -->
+        <div class="card-surface rounded-2xl p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded accent-soft-bg">Daily AI Generator</span>
+              <h3 class="text-sm font-extrabold mt-1">Copy Prompt for Fresh Essay, Precis & Passage</h3>
+            </div>
+            <button type="button" onclick="copyDailyAIPrompt()" class="px-3 py-1.5 rounded-xl text-xs font-bold accent-bg shrink-0">Copy Prompt</button>
+          </div>
+          <div id="ai-daily-prompt-text" class="p-3 rounded-xl subtle-surface text-xs leading-relaxed font-medium select-all"></div>
+        </div>
+
+        <!-- Daily Strategy Tip (From Old App) -->
+        <div class="card-surface rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider accent-text">Daily Writing Strategy Tip</span>
+            <button type="button" onclick="nextWritingTip()" class="text-xs font-bold px-2.5 py-1 rounded-lg subtle-surface">Next Tip ↻</button>
+          </div>
+          <p id="daily-tip-text" class="text-xs font-medium leading-relaxed"></p>
+        </div>
+
+        <!-- Writing Workspace -->
+        <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <select id="mains-type-select" onchange="loadRandomMainsPrompt()" class="text-xs font-bold py-2 px-3 rounded-xl flex-1">
+              <option value="essay">Essay Writing (400 Words • 30m)</option>
+              <option value="precis">Precis Writing (1/3rd Length • 20m)</option>
+              <option value="comprehension">Reading Comprehension (20m)</option>
+            </select>
+            <button type="button" onclick="loadRandomMainsPrompt()" class="px-3 py-2 rounded-xl subtle-surface text-xs font-bold shrink-0">New Topic ↻</button>
+          </div>
+
+          <div class="p-3.5 rounded-xl subtle-surface">
+            <div class="flex items-center justify-between mb-1">
+              <span id="mains-prompt-tag" class="text-[10px] font-extrabold uppercase tracking-wider accent-text">ESSAY PROMPT</span>
+              <button type="button" onclick="openCustomPromptModal()" class="text-[11px] font-bold text-muted underline">+ Paste Passage / Custom Topic</button>
+            </div>
+            <p id="mains-prompt-text" class="text-sm font-semibold leading-relaxed">Loading prompt...</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-2">
+              <span id="mains-timer-display" class="text-lg font-extrabold font-mono tracking-tight">30:00</span>
+              <button type="button" onclick="toggleMainsTimer()" id="mains-timer-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold accent-soft-bg">Start Timer</button>
+              <button type="button" onclick="resetMainsTimer()" class="px-2 py-1.5 rounded-lg text-xs font-bold text-muted">Reset</button>
+            </div>
+            <div class="text-right">
+              <span id="mains-word-count" class="text-sm font-extrabold">0</span>
+              <span id="mains-word-target" class="text-xs text-muted"> / 400 words</span>
+            </div>
+          </div>
+
+          <textarea id="mains-editor" rows="9" oninput="updateMainsWordCount()" placeholder="Start structuring your introduction, body arguments, and balanced conclusion here..." class="font-serif-editor text-[15px] leading-relaxed resize-y"></textarea>
+
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="clearMainsEditor()" class="px-3 py-2 rounded-xl text-xs font-bold text-muted">Clear</button>
+            <button type="button" onclick="saveMainsSubmission()" class="px-4 py-2.5 rounded-xl text-xs font-bold accent-bg shadow-sm active:scale-95 transition">Save Answer & Log Study</button>
+          </div>
+        </div>
+
+        <div class="card-surface rounded-2xl p-4 shadow-sm">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-muted mb-2.5">Saved Practice Drafts (<span id="saved-drafts-count">0</span>)</h3>
+          <div id="saved-drafts-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- SUB-SECTION B: SSC & BANKING MATH DRILLS + SPEED CHEAT SHEET -->
+      <div id="practice-sub-math" class="hidden space-y-3">
+        <!-- 10-Question Timed Arithmetic Sprint -->
+        <div class="card-surface rounded-2xl p-4 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-extrabold">Arithmetic Speed Drill</h3>
+              <p class="text-xs text-muted">10-question rapid calculation sprint</p>
+            </div>
+            <select id="math-topic-select" class="text-xs font-bold py-1.5 px-2.5 rounded-xl w-auto">
+              <option value="mixed">Mixed Speed (Mul/Sq/Pct)</option>
+              <option value="mul">Fast Multiplication</option>
+              <option value="sq">Squares & Cubes</option>
+              <option value="percentage">Percentages</option>
+              <option value="profit">Profit & Loss</option>
+              <option value="ratio">Ratio & Average</option>
+              <option value="tsd">Time, Speed & Dist</option>
+            </select>
+          </div>
+
+          <div id="math-idle-view" class="text-center py-5 space-y-4">
+            <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto">
+              <div class="p-3 rounded-xl subtle-surface">
+                <div id="math-best-score" class="text-xl font-extrabold accent-text">--</div>
+                <div class="text-[11px] text-muted font-semibold">Best Score</div>
+              </div>
+              <div class="p-3 rounded-xl subtle-surface">
+                <div id="math-best-time" class="text-xl font-extrabold">--</div>
+                <div class="text-[11px] text-muted font-semibold">Fastest Sprint</div>
+              </div>
+            </div>
+            <button type="button" onclick="startMathDrill()" class="px-6 py-3 rounded-xl text-sm font-bold accent-bg shadow-sm active:scale-95 transition">Start 10-Question Sprint</button>
+          </div>
+
+          <div id="math-active-view" class="hidden space-y-4">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span id="math-q-progress" class="accent-text">Question 1 of 10</span>
+              <span id="math-live-timer" class="font-mono text-sm">00.0s</span>
+            </div>
+
+            <div class="p-5 rounded-2xl subtle-surface text-center">
+              <p id="math-question-text" class="text-2xl font-black leading-snug">Loading...</p>
+            </div>
+
+            <form onsubmit="submitMathAnswer(event)" class="flex gap-2">
+              <input type="number" step="any" id="math-answer-input" placeholder="Enter answer..." required class="text-center text-lg font-extrabold" />
+              <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold accent-bg shrink-0">Next →</button>
+            </form>
+          </div>
+
+          <div id="math-result-view" class="hidden text-center py-4 space-y-4">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl accent-soft-bg text-2xl font-extrabold accent-text" id="math-final-score">10/10</div>
+            <div>
+              <h4 class="text-base font-extrabold">Sprint Complete!</h4>
+              <p id="math-final-stats" class="text-xs text-muted mt-0.5">Time: 42.3s</p>
+            </div>
+            <div id="math-review-list" class="text-left space-y-1.5 max-h-48 overflow-y-auto p-2.5 rounded-xl subtle-surface text-xs"></div>
+            <button type="button" onclick="startMathDrill()" class="px-5 py-2.5 rounded-xl text-xs font-bold accent-bg">Run Another Sprint</button>
+          </div>
+        </div>
+
+        <!-- Daily Speed Tables & Fractions Cheat Sheet (From Old App) -->
+        <div class="card-surface rounded-2xl p-4 shadow-sm">
+          <h3 class="text-sm font-extrabold mb-2.5">Daily Speed Fractions & Tables Cheat Sheet</h3>
+          <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+            <div class="subtle-surface p-2.5 rounded-xl">1/6 = 16.66% &nbsp;|&nbsp; 1/7 = 14.28%</div>
+            <div class="subtle-surface p-2.5 rounded-xl">1/8 = 12.50% &nbsp;|&nbsp; 1/9 = 11.11%</div>
+            <div class="subtle-surface p-2.5 rounded-xl">1/11 = 9.09% &nbsp;|&nbsp; 1/12 = 8.33%</div>
+            <div class="subtle-surface p-2.5 rounded-xl">1/13 = 7.69% &nbsp;|&nbsp; 1/15 = 6.66%</div>
+            <div class="subtle-surface p-2.5 rounded-xl">1/16 = 6.25% &nbsp;|&nbsp; 1/17 = 5.88%</div>
+            <div class="subtle-surface p-2.5 rounded-xl">3/8 = 37.50% &nbsp;|&nbsp; 5/8 = 62.50%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SYLLABUS + SPACED REPETITION REVISION TRACKER ==================== -->
+    <section id="tab-syllabus" class="tab-section hidden space-y-4">
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="text-base font-extrabold truncate">Official Syllabus & Revision</h2>
+            <p class="text-xs text-muted">1-3-7-21 Day Spaced Repetition Engine</p>
+          </div>
+          <select id="syllabus-exam-select" onchange="switchSyllabusExam(this.value)" class="text-xs font-bold py-2 px-2.5 rounded-xl w-auto max-w-[165px]"></select>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-2.5 rounded-full overflow-hidden" style="background-color: var(--bg-subtle);">
+            <div id="syllabus-overall-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
+          </div>
+          <span id="syllabus-overall-pct" class="text-xs font-extrabold accent-text shrink-0">0%</span>
+        </div>
+
+        <!-- Add Custom Topic Row (From Old App) -->
+        <div class="flex gap-2 pt-2 border-t" style="border-color: var(--border-color);">
+          <input type="text" id="new-syllabus-subject" class="!py-2 !px-2.5 !text-xs w-1/3 font-semibold" placeholder="Subject" />
+          <input type="text" id="new-syllabus-topic" class="!py-2 !px-2.5 !text-xs flex-1" placeholder="Add custom topic..." />
+          <button type="button" onclick="addCustomSyllabusTopic()" class="px-3.5 py-2 rounded-xl text-xs font-bold accent-bg shrink-0">+</button>
+        </div>
+      </div>
+
+      <!-- DUE FOR REVISION TODAY CARD -->
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-2.5" style="border-left: 4px solid var(--accent);">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🧠</span>
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider">Due for Revision Today</h3>
+              <p class="text-[11px] text-muted">Topics hitting Day 1, 3, 7, or 21 retention window</p>
+            </div>
+          </div>
+          <span id="revision-due-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full accent-soft-bg">0 Due</span>
+        </div>
+        <div id="revision-due-list" class="space-y-2 pt-1"></div>
+      </div>
+
+      <!-- Subject Accordion List with R1 / R2 / R3 Checkboxes -->
+      <div id="syllabus-subjects-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 5: TOOLS (STATISTICS + MOCK GRAPH + FOCUS + NOTES + TOMORROW) ==================== -->
+    <section id="tab-tools" class="tab-section hidden space-y-4">
+      <div class="flex gap-1.5 p-1 rounded-xl subtle-surface overflow-x-auto no-scrollbar">
+        <button type="button" onclick="switchToolsSub('stats')" id="tool-btn-stats" class="flex-1 py-2 px-2.5 text-xs font-extrabold rounded-lg whitespace-nowrap transition">📊 Stats</button>
+        <button type="button" onclick="switchToolsSub('mocks')" id="tool-btn-mocks" class="flex-1 py-2 px-2.5 text-xs font-extrabold rounded-lg whitespace-nowrap transition">📈 Mocks</button>
+        <button type="button" onclick="switchToolsSub('pomodoro')" id="tool-btn-pomodoro" class="flex-1 py-2 px-2.5 text-xs font-extrabold rounded-lg whitespace-nowrap transition">⏱️ Focus</button>
+        <button type="button" onclick="switchToolsSub('mistakes')" id="tool-btn-mistakes" class="flex-1 py-2 px-2.5 text-xs font-extrabold rounded-lg whitespace-nowrap transition">📓 Notes</button>
+        <button type="button" onclick="switchToolsSub('tomorrow')" id="tool-btn-tomorrow" class="flex-1 py-2 px-2.5 text-xs font-extrabold rounded-lg whitespace-nowrap transition">🌙 Tomorrow</button>
+      </div>
+
+      <!-- SUB 1: TIMETUNE-STYLE STUDY STATISTICS & ANALYTICS -->
+      <div id="tools-sub-stats" class="space-y-3">
+        <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold">Study Analytics</h2>
+            <button type="button" onclick="openShareSummaryModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold accent-bg shadow-sm active:scale-95 transition flex items-center gap-1">
+              <span>📤</span><span>Share Card</span>
+            </button>
+          </div>
+
+          <div class="flex p-1 rounded-xl subtle-surface">
+            <button type="button" onclick="setStatsPeriod('day')" id="stats-period-day" class="flex-1 py-1.5 text-xs font-bold rounded-lg transition">Day</button>
+            <button type="button" onclick="setStatsPeriod('week')" id="stats-period-week" class="flex-1 py-1.5 text-xs font-bold rounded-lg transition">Week</button>
+            <button type="button" onclick="setStatsPeriod('month')" id="stats-period-month" class="flex-1 py-1.5 text-xs font-bold rounded-lg transition">Month</button>
+            <button type="button" onclick="setStatsPeriod('year')" id="stats-period-year" class="flex-1 py-1.5 text-xs font-bold rounded-lg transition">Year</button>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <button type="button" onclick="shiftStatsOffset(-1)" class="w-8 h-8 rounded-lg subtle-surface flex items-center justify-center font-bold text-sm">‹</button>
+            <span id="stats-range-label" class="text-xs font-extrabold">Today</span>
+            <button type="button" onclick="shiftStatsOffset(1)" class="w-8 h-8 rounded-lg subtle-surface flex items-center justify-center font-bold text-sm">›</button>
+          </div>
+        </div>
+
+        <!-- Donut Chart Card -->
+        <div class="card-surface rounded-2xl p-5 shadow-sm flex flex-col items-center">
+          <div class="relative w-52 h-52 flex items-center justify-center">
+            <svg id="stats-donut-svg" viewBox="0 0 220 220" class="w-full h-full -rotate-90"></svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+              <span id="stats-center-hours" class="text-2xl font-black tracking-tight">0h 0m</span>
+              <span class="text-[11px] font-bold text-muted uppercase tracking-wider mt-0.5">Logged Study</span>
+            </div>
+          </div>
+          <div id="stats-tag-breakdown" class="w-full mt-5 space-y-2.5"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="card-surface rounded-2xl p-3.5 shadow-sm">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-muted"><span>⚡</span><span>Focus Efficiency</span></div>
+            <div id="stats-efficiency-score" class="text-2xl font-extrabold accent-text mt-1">0%</div>
+            <p id="stats-efficiency-sub" class="text-[11px] text-muted mt-0.5">Logged vs Planned</p>
+          </div>
+          <div class="card-surface rounded-2xl p-3.5 shadow-sm">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-muted"><span>🎯</span><span>Distraction Control</span></div>
+            <div id="stats-distraction-score" class="text-2xl font-extrabold mt-1">100%</div>
+            <p id="stats-distraction-sub" class="text-[11px] text-muted mt-0.5">0 missed blocks</p>
+          </div>
+        </div>
+
+        <div class="card-surface rounded-2xl p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="flex items-center gap-2 font-semibold"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Completed Study Blocks</span>
+            <strong id="stats-completed-blocks">0 (0%)</strong>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="flex items-center gap-2 font-semibold"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Pending / Uncompleted Blocks</span>
+            <strong id="stats-pending-blocks">0 (0%)</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 2: MOCK TEST SCORE & TREND BAR GRAPH (FROM OLD APP) -->
+      <div id="tools-sub-mocks" class="hidden card-surface rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold">Mock Test Score & Trend</h2>
+            <p class="text-[11px] text-muted">Visual bar graph of your last 10 mock scores</p>
+          </div>
+          <span id="mock-avg-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg accent-soft-bg">Avg: 0%</span>
+        </div>
+
+        <div id="mock-graph-container" class="subtle-surface p-3 rounded-xl h-40 flex items-end justify-between gap-1.5">
+          <div class="w-full text-center text-xs my-auto text-muted font-medium">Log your first mock score below to see the graph</div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <input type="text" id="mock-name-input" class="!py-2 !px-2.5 !text-xs" placeholder="Mock #1" />
+          <input type="number" id="mock-scored-input" class="!py-2 !px-2.5 !text-xs" placeholder="Marks" />
+          <input type="number" id="mock-total-input" class="!py-2 !px-2.5 !text-xs" placeholder="Out of (100)" />
+        </div>
+        <button type="button" onclick="addMockScore()" class="w-full py-2.5 rounded-xl text-xs font-bold accent-bg">+ Log Mock Score</button>
+
+        <div id="mock-history-list" class="space-y-1.5 max-h-44 overflow-y-auto pt-1"></div>
+      </div>
+
+      <!-- SUB 3: POMODORO FOCUS TIMER -->
+      <div id="tools-sub-pomodoro" class="hidden card-surface rounded-2xl p-6 shadow-sm text-center space-y-5">
+        <div class="flex justify-center gap-2">
+          <button type="button" onclick="setPomodoroMode(25)" id="pomo-mode-25" class="px-3 py-1.5 rounded-xl text-xs font-bold accent-soft-bg">25m Focus</button>
+          <button type="button" onclick="setPomodoroMode(50)" id="pomo-mode-50" class="px-3 py-1.5 rounded-xl text-xs font-bold subtle-surface text-muted">50m Deep</button>
+          <button type="button" onclick="setPomodoroMode(10)" id="pomo-mode-10" class="px-3 py-1.5 rounded-xl text-xs font-bold subtle-surface text-muted">10m Break</button>
+        </div>
+
+        <div class="relative w-48 h-48 mx-auto flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--bg-subtle)" stroke-width="8" />
+            <circle id="pomo-ring" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="0" class="ring-transition" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="pomo-time-text" class="text-4xl font-extrabold font-mono tracking-tight">25:00</span>
+            <span id="pomo-status-label" class="text-[11px] font-bold text-muted uppercase tracking-wider mt-1">Ready</span>
+          </div>
+        </div>
+
+        <div class="flex justify-center gap-3">
+          <button type="button" onclick="togglePomodoro()" id="pomo-start-btn" class="px-6 py-2.5 rounded-xl text-sm font-bold accent-bg shadow-sm active:scale-95 transition">Start Session</button>
+          <button type="button" onclick="resetPomodoro()" class="px-4 py-2.5 rounded-xl text-sm font-bold subtle-surface text-muted">Reset</button>
+        </div>
+        <p class="text-xs text-muted">Focus sessions completed today: <strong id="pomo-completed-today">0</strong></p>
+      </div>
+
+      <!-- SUB 4: MISTAKE & REVISION NOTES -->
+      <div id="tools-sub-mistakes" class="hidden space-y-3">
+        <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3">
+          <h3 class="text-sm font-extrabold">Daily Mistake & Weak-Area Bank</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="mistake-subject-input" class="text-xs font-bold"></select>
+            <input type="text" id="mistake-note-input" placeholder="Write tricky rule, vocab, or mistake..." class="sm:col-span-2 text-xs" />
+          </div>
+          <button type="button" onclick="addMistakeNote()" class="w-full py-2.5 rounded-xl text-xs font-bold accent-bg">Save to Revision Bank</button>
+        </div>
+        <div id="mistakes-list" class="space-y-2"></div>
+      </div>
+
+      <!-- SUB 5: NEXT DAY PLANNER + SEND TO TOMORROW'S SLOTS (FROM OLD APP) -->
+      <div id="tools-sub-tomorrow" class="hidden card-surface rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold">Next Day Planner</h3>
+            <p class="text-xs text-muted">Plan tonight & push directly to tomorrow's timeline</p>
+          </div>
+          <button type="button" onclick="pushTomorrowToSlots()" class="px-3 py-1.5 rounded-xl text-xs font-bold accent-soft-bg shrink-0">
+            Send to Slots →
+          </button>
+        </div>
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg accent-soft-bg text-xs font-extrabold flex items-center justify-center shrink-0">1</span><input type="text" id="tmrw-1" onchange="saveTomorrowTasks()" placeholder="Priority 1 (Hardest subject first)..." /></div>
+          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg accent-soft-bg text-xs font-extrabold flex items-center justify-center shrink-0">2</span><input type="text" id="tmrw-2" onchange="saveTomorrowTasks()" placeholder="Priority 2 (Revision / Mock)..." /></div>
+          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg accent-soft-bg text-xs font-extrabold flex items-center justify-center shrink-0">3</span><input type="text" id="tmrw-3" onchange="saveTomorrowTasks()" placeholder="Priority 3 (Speed drill / Writing)..." /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: SETTINGS (ALL 9 GROUP A & B EXAMS + CUSTOM TAGS) ==================== -->
+    <section id="tab-settings" class="tab-section hidden space-y-4">
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded accent-soft-bg">Exam Engine</span>
+          <h2 class="text-base font-extrabold mt-1">Select Target Exam (All 9 Group A & B Exams)</h2>
+          <p class="text-xs text-muted">Automatically configures Subject Tags, Syllabus, AI Prompts, and Practice Mode.</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Choose Target Exam</label>
+            <select id="set-exam-type" onchange="handleExamModeChange(this.value)" class="font-bold">
+              <optgroup label="Group A Services">
+                <option value="UPSC_CSE">UPSC Civil Services (IAS / IPS)</option>
+                <option value="STATE_PCS">State PCS (UPPSC / BPSC Upper)</option>
+                <option value="UPSC_CAPF">UPSC CAPF (Assistant Commandant)</option>
+              </optgroup>
+              <optgroup label="Group B & C Services">
+                <option value="IB_ACIO">IB ACIO Grade-II / Executive</option>
+                <option value="SSC_CGL">SSC CGL (Group B & C Posts)</option>
+                <option value="SSC_CHSL">SSC CHSL / CPO</option>
+                <option value="BANK_PO">IBPS / SBI PO & Clerk</option>
+                <option value="RRB_NTPC">RRB NTPC / Railway Graduate</option>
+                <option value="UPSSSC_PET">UPSSSC PET / Lower Subordinate</option>
+              </optgroup>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Custom Goal Title</label>
+            <input type="text" id="set-goal-title" placeholder="e.g., IB ACIO Grade-II 2027" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-muted mb-1">Start Date</label>
+              <input type="date" id="set-start-date" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-muted mb-1">Exam Target Date</label>
+              <input type="date" id="set-target-date" />
+            </div>
+          </div>
+        </div>
+        <button type="button" onclick="saveGoalSettings()" class="w-full py-2.5 rounded-xl text-xs font-bold accent-bg shadow-sm active:scale-95 transition">Update Goal & Settings</button>
+      </div>
+
+      <!-- Subject & Study Tag Manager -->
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold">Study Tags & Subject Codes</h3>
+            <p class="text-xs text-muted">Customize colors, icons, codes, or add/delete tags</p>
+          </div>
+          <button type="button" onclick="openTagEditorModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold accent-bg">+ New Tag</button>
+        </div>
+        <div id="settings-tags-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Theme & Backup -->
+      <div class="card-surface rounded-2xl p-4 shadow-sm space-y-3">
+        <h3 class="text-sm font-extrabold">Appearance & 100% Local Offline Backup</h3>
+        <div class="flex items-center justify-between py-1">
+          <div>
+            <p class="text-xs font-bold">Theme Mode</p>
+            <p class="text-[11px] text-muted">Warm Paper (Light) or Charcoal (Dark)</p>
+          </div>
+          <button type="button" onclick="toggleTheme()" class="px-3.5 py-2 rounded-xl text-xs font-bold subtle-surface">Switch Theme</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t" style="border-color: var(--border-color);">
+          <button type="button" onclick="exportBackupJSON()" class="py-2.5 px-3 rounded-xl text-xs font-bold subtle-surface hover:opacity-80">⬇ Export Backup</button>
+          <label class="py-2.5 px-3 rounded-xl text-xs font-bold subtle-surface hover:opacity-80 text-center cursor-pointer">
+            ⬆ Restore Backup
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+        </div>
+        <button type="button" onclick="resetAllData()" class="w-full py-2 text-[11px] font-bold text-red-500 hover:underline pt-1">Reset App to Factory Default</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR (6 TABS) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bottom-nav-bar">
+    <div class="max-w-3xl mx-auto grid grid-cols-6 h-16 px-1">
+      <button type="button" onclick="switchTab('blocks')" id="nav-blocks" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="text-[10px] font-semibold">Blocks</span>
+      </button>
+      <button type="button" onclick="switchTab('daily')" id="nav-daily" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        <span class="text-[10px] font-semibold">Daily</span>
+      </button>
+      <button type="button" onclick="switchTab('practice')" id="nav-practice" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span class="text-[10px] font-semibold">Practice</span>
+      </button>
+      <button type="button" onclick="switchTab('syllabus')" id="nav-syllabus" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span class="text-[10px] font-semibold">Syllabus</span>
+      </button>
+      <button type="button" onclick="switchTab('tools')" id="nav-tools" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        <span class="text-[10px] font-semibold">Tools</span>
+      </button>
+      <button type="button" onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="text-[10px] font-semibold">Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- MODAL 0: CUSTOMIZE HEADER & HOME TITLE (FROM OLD APP) -->
+  <div id="header-edit-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card-surface w-full max-w-sm rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Customize App Header & Goal</h3>
+        <button type="button" onclick="closeHeaderEditModal()" class="text-muted text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">App Title</label>
+          <input type="text" id="edit-app-title-input" placeholder="The Planner" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">Subtitle / Tagline</label>
+          <input type="text" id="edit-app-subtitle-input" placeholder="Focused & Consistent" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">Target Exam Display Name</label>
+          <input type="text" id="edit-exam-title-input" placeholder="IB ACIO Grade-II / Executive" />
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeHeaderEditModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold subtle-surface">Cancel</button>
+        <button type="button" onclick="saveHeaderEdit()" class="flex-1 py-2.5 rounded-xl text-xs font-bold accent-bg">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: ADD / EDIT STUDY SESSION SLOT -->
+  <div id="slot-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-4">
+    <div class="card-surface w-full max-w-md rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="slot-modal-title" class="text-base font-extrabold">Add Study Block</h3>
+        <button type="button" onclick="closeSlotModal()" class="text-muted text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">Subject / Study Tag</label>
+          <select id="slot-tag-input"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">Topic / Session Description</label>
+          <input type="text" id="slot-title-input" placeholder="e.g., Indus Valley Civilisation L-1 + PYQs" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Start Time</label>
+            <input type="time" id="slot-start-time" value="08:00" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Duration (Minutes)</label>
+            <input type="number" id="slot-duration-mins" value="60" min="5" max="480" step="5" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">Session Type</label>
+          <select id="slot-mode-input">
+            <option value="Concept Study">Concept Study</option>
+            <option value="Revision">Revision</option>
+            <option value="Mock / PYQ Practice">Mock / PYQ Practice</option>
+            <option value="Answer Writing / Typing">Answer Writing / Typing</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeSlotModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold subtle-surface">Cancel</button>
+        <button type="button" onclick="saveStudySlot()" class="flex-1 py-2.5 rounded-xl text-xs font-bold accent-bg">Save Study Block</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: REUSABLE STUDY DAY TEMPLATES -->
+  <div id="template-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-4">
+    <div class="card-surface w-full max-w-md rounded-2xl p-5 shadow-xl space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold">Study Day Templates</h3>
+          <p class="text-[11px] text-muted">Save current day as template or load a routine</p>
+        </div>
+        <button type="button" onclick="closeTemplateModal()" class="text-muted text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div class="p-3 rounded-xl subtle-surface space-y-2 shrink-0">
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-muted">Save Current Day's Blocks as Template</label>
+        <div class="flex gap-2">
+          <input type="text" id="new-template-name" placeholder="e.g., Full 8-Hr Exam Sprint" class="!py-2 !text-xs" />
+          <button type="button" onclick="saveCurrentDayAsTemplate()" class="px-3.5 py-2 rounded-xl text-xs font-bold accent-bg shrink-0">Save</button>
+        </div>
+      </div>
+
+      <div id="templates-list" class="space-y-2 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADD / EDIT CUSTOM TAG -->
+  <div id="tag-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-4">
+    <div class="card-surface w-full max-w-md rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="tag-modal-title" class="text-base font-extrabold">Create Study Tag</h3>
+        <button type="button" onclick="closeTagEditorModal()" class="text-muted text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Icon (Emoji)</label>
+            <input type="text" id="tag-icon-input" value="📘" maxlength="4" class="text-center text-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Short Code</label>
+            <input type="text" id="tag-code-input" placeholder="e.g., QNT" maxlength="6" class="uppercase font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">Badge Color</label>
+            <input type="color" id="tag-color-input" value="#2563EB" class="!p-1 !h-[42px] cursor-pointer" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">Subject / Tag Full Name</label>
+          <input type="text" id="tag-name-input" placeholder="e.g., Quantitative Aptitude" />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeTagEditorModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold subtle-surface">Cancel</button>
+        <button type="button" onclick="saveCustomTag()" class="flex-1 py-2.5 rounded-xl text-xs font-bold accent-bg">Save Tag</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: CUSTOM MAINS PROMPT / PASSAGE -->
+  <div id="custom-prompt-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-4">
+    <div class="card-surface w-full max-w-md rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Paste Passage or Custom Topic</h3>
+        <button type="button" onclick="closeCustomPromptModal()" class="text-muted text-lg font-bold px-2">✕</button>
+      </div>
+      <textarea id="custom-prompt-input" rows="4" placeholder="Paste passage or essay topic generated from AI prompt..."></textarea>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeCustomPromptModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold subtle-surface">Cancel</button>
+        <button type="button" onclick="applyCustomPrompt()" class="flex-1 py-2.5 rounded-xl text-xs font-bold accent-bg">Use Topic / Passage</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: SHAREABLE DAILY SUMMARY CARD -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card-surface w-full max-w-sm rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Study Report Card</h3>
+        <button type="button" onclick="closeShareSummaryModal()" class="text-muted text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="p-4 rounded-2xl text-white space-y-3" style="background: linear-gradient(135deg, #1E3A2F 0%, #4A7C59 100%);">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider opacity-85" id="share-exam-label">IB ACIO</span>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-white/20" id="share-streak-label">🔥 0d Streak</span>
+        </div>
+        <div>
+          <div class="text-3xl font-extrabold" id="share-hours-label">0h 0m</div>
+          <div class="text-xs opacity-85" id="share-period-label">Study Logged</div>
+        </div>
+        <div id="share-tags-summary" class="space-y-1 text-xs border-t border-white/20 pt-2"></div>
+        <div class="text-[10px] opacity-75 pt-1 flex justify-between">
+          <span>The Planner • Pro</span>
+          <span id="share-eff-label">Efficiency: 0%</span>
+        </div>
+      </div>
+      <button type="button" onclick="copyShareSummaryText()" class="w-full py-2.5 rounded-xl text-xs font-bold accent-bg">Copy Summary to Clipboard 📋</button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-banner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 accent-bg">
+    Saved!
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'the_planner_pro_v5';
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, function(m) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+      });
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function addDaysISO(iso, days) {
+      const parts = iso.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      d.setDate(d.getDate() + days);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function daysBetween(isoA, isoB) {
+      const a = isoA.split('-').map(Number);
+      const b = isoB.split('-').map(Number);
+      return Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 86400000);
+    }
+
+    function formatDisplayDate(iso) {
+      const p = iso.split('-').map(Number);
+      return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function formatMinsToHM(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h === 0) return m + 'm';
+      if (m === 0) return h + 'h';
+      return h + 'h ' + m + 'm';
+    }
+
+    function formatClock12(hhmm) {
+      const parts = (hhmm || '08:00').split(':');
+      let h = parseInt(parts[0], 10);
+      const mStr = parts[1] || '00';
+      const ampm = h >= 12 ? 'pm' : 'am';
+      h = h % 12 || 12;
+      return h + ':' + mStr + ' ' + ampm;
+    }
+
+    // ==================== COMPLETE 9-EXAM CATALOG (GROUP A & B) ====================
+    const EXAMS_DB = {
+      IB_ACIO: {
+        short: 'IB ACIO',
+        name: 'IB ACIO Grade-II / Executive',
+        group: 'Group B • Intelligence',
+        defaultPractice: 'mains',
+        aiPrompt: 'Act as an IB ACIO Tier-2 Examiner. Generate 1 daily practice set containing: (1) One current national security or geopolitics Essay topic (400 words), (2) One 300-word analytical editorial passage for Precis writing (to be summarized in 100 words), and (3) One 250-word Reading Comprehension passage with 5 analytical questions.',
+        tags: [
+          { id: 'ib-ca', code: 'CA', name: 'Current Affairs', icon: '📰', color: '#EA580C' },
+          { id: 'ib-gs', code: 'GS', name: 'General Studies', icon: '🌍', color: '#0D9488' },
+          { id: 'ib-qnt', code: 'QNT', name: 'Numerical Aptitude', icon: '📐', color: '#2563EB' },
+          { id: 'ib-rsn', code: 'RSN', name: 'Reasoning & Logic', icon: '🧩', color: '#7C3AED' },
+          { id: 'ib-eng', code: 'ENG', name: 'English Language', icon: '📖', color: '#DB2777' },
+          { id: 'ib-mns', code: 'MNS', name: 'Tier-2 Descriptive Mains', icon: '✍️', color: '#16A34A' }
+        ],
+        subjects: [
+          { name: 'Current Affairs (20 Qs)', topics: ['National Security & Defense', 'International Summits & Treaties', 'Government Schemes & Policies', 'Awards, Sports & Appointments', 'Science, Space & Environment'] },
+          { name: 'General Studies (20 Qs)', topics: ['Indian History & Freedom Struggle', 'Indian Polity & Constitution', 'Indian & World Geography', 'Indian Economy & Budget', 'Everyday General Science'] },
+          { name: 'Numerical Aptitude (20 Qs)', topics: ['Percentage, Ratio & Average', 'Profit, Loss & Discount', 'SI & CI', 'Time & Work / Pipes', 'Time, Speed & Distance', 'Number System & Simplification'] },
+          { name: 'Reasoning & Logical Aptitude (20 Qs)', topics: ['Coding-Decoding & Series', 'Syllogism & Statement-Conclusion', 'Blood Relations & Direction', 'Seating Arrangement & Puzzles', 'Non-Verbal & Mirror Images'] },
+          { name: 'English Language (20 Qs)', topics: ['Reading Comprehension', 'Cloze Test & Para Jumbles', 'Error Spotting & Sentence Improvement', 'Idioms, Phrases & One-Word', 'Synonyms & Antonyms'] },
+          { name: 'Tier-2 Descriptive Mains (50 Marks)', topics: ['Internal Security & Cyber Warfare Essay', 'Socio-Economic & Governance Essay', 'Precis Writing (1/3rd Rule)', 'Analytical Reading Comprehension'] }
+        ]
+      },
+      UPSC_CSE: {
+        short: 'UPSC CSE',
+        name: 'UPSC Civil Services (IAS/IPS)',
+        group: 'Group A • All India Services',
+        defaultPractice: 'mains',
+        aiPrompt: 'Act as a UPSC CSE Mains Evaluator. Give me today\'s daily practice set: (1) One philosophical or governance Essay topic (1000 words), (2) Two GS-2/GS-3 analytical Mains questions (150 & 250 words) with current affairs linkage, and (3) One Ethics (GS-4) case study.',
+        tags: [
+          { id: 'upsc-gs1', code: 'GS1', name: 'GS-1 History & Geo', icon: '🏛️', color: '#D97706' },
+          { id: 'upsc-gs2', code: 'GS2', name: 'GS-2 Polity & IR', icon: '⚖️', color: '#2563EB' },
+          { id: 'upsc-gs3', code: 'GS3', name: 'GS-3 Econ & Security', icon: '📊', color: '#0D9488' },
+          { id: 'upsc-gs4', code: 'GS4', name: 'GS-4 Ethics', icon: '🧭', color: '#7C3AED' },
+          { id: 'upsc-opt', code: 'OPT', name: 'Optional Subject', icon: '📚', color: '#DB2777' },
+          { id: 'upsc-csat', code: 'CSAT', name: 'CSAT & Essay', icon: '✍️', color: '#16A34A' }
+        ],
+        subjects: [
+          { name: 'GS-1 Heritage & Geography', topics: ['Indian Art, Culture & Modern History', 'World History & Indian Society', 'Physical, Indian & World Geography'] },
+          { name: 'GS-2 Polity & IR', topics: ['Indian Constitution, Parliament & Federalism', 'Governance, Social Justice & Welfare Schemes', 'Bilateral & Global Groupings (IR)'] },
+          { name: 'GS-3 Economy & Security', topics: ['Indian Economy, Agriculture & Infrastructure', 'Environment, Biodiversity & Disaster Management', 'Internal Security & Cyber Challenges'] },
+          { name: 'GS-4 Ethics & Essay', topics: ['Ethics, Integrity, Aptitude & Case Studies', 'Philosophical & Governance Essays'] }
+        ]
+      },
+      STATE_PCS: {
+        short: 'State PCS',
+        name: 'State PCS (UPPSC / BPSC)',
+        group: 'Group A • State Civil Services',
+        defaultPractice: 'mains',
+        aiPrompt: 'Act as a State PCS Mains Examiner. Provide today\'s practice set: (1) One Essay topic on State Development / Social Empowerment, (2) Two GS Mains questions on Polity & Economy, and (3) One Hindi/English Precis passage for drafting practice.',
+        tags: [
+          { id: 'pcs-his', code: 'HIS', name: 'History & Culture', icon: '🏛️', color: '#D97706' },
+          { id: 'pcs-pol', code: 'POL', name: 'Polity & Governance', icon: '⚖️', color: '#2563EB' },
+          { id: 'pcs-geo', code: 'GEO', name: 'Geography & Env', icon: '🌍', color: '#0D9488' },
+          { id: 'pcs-eco', code: 'ECO', name: 'Economy & Budget', icon: '📈', color: '#16A34A' },
+          { id: 'pcs-spl', code: 'SPL', name: 'State Special GK', icon: '🗺️', color: '#EA580C' }
+        ],
+        subjects: [
+          { name: 'History & Culture', topics: ['Ancient, Medieval & Modern Indian History', 'Indian National Movement'] },
+          { name: 'Polity & Governance', topics: ['Constitution, Panchayati Raj & State Administration'] },
+          { name: 'Geography & Economy', topics: ['Indian Geography & Ecology', 'Indian Economy, Planning & State Budget'] },
+          { name: 'State Special & Science', topics: ['State History, Geography, Culture & Schemes', 'Everyday Physics, Chemistry & Biology'] }
+        ]
+      },
+      UPSC_CAPF: {
+        short: 'UPSC CAPF',
+        name: 'UPSC CAPF (Assistant Commandant)',
+        group: 'Group A • Central Armed Forces',
+        defaultPractice: 'mains',
+        aiPrompt: 'Act as a UPSC CAPF Paper-2 Examiner. Generate today\'s set: (1) One Essay topic on Border/Internal Security (300 words), (2) One Argument Writing topic (For & Against), (3) One Report Writing prompt, and (4) One 300-word Precis passage.',
+        tags: [
+          { id: 'capf-gs', code: 'GS', name: 'Paper-1 General Studies', icon: '🛡️', color: '#0D9488' },
+          { id: 'capf-qnt', code: 'QNT', name: 'Mental Ability & Math', icon: '📐', color: '#2563EB' },
+          { id: 'capf-p2', code: 'P-2', name: 'Essay, Report & Argument', icon: '✍️', color: '#16A34A' },
+          { id: 'capf-ca', code: 'CA', name: 'Defence & Current Affairs', icon: '📰', color: '#EA580C' }
+        ],
+        subjects: [
+          { name: 'Paper-1 General Studies', topics: ['General Mental Ability & Quantitative Aptitude', 'General Science & Current Events', 'Indian Polity, Economy & History'] },
+          { name: 'Paper-2 Descriptive', topics: ['Essay Writing (4 Essays)', 'Argument Writing (For & Against)', 'Report Writing & Precis Writing'] }
+        ]
+      },
+      SSC_CGL: {
+        short: 'SSC CGL',
+        name: 'SSC CGL (Group B & C)',
+        group: 'Group B • Central Ministries',
+        defaultPractice: 'math',
+        aiPrompt: 'Act as an SSC CGL Tier-2 Mentor. Give me 10 high-yield General Awareness one-liners (History, Polity, Static GK, Science) and 1 editorial Comprehension passage with 4 inference questions.',
+        tags: [
+          { id: 'ssc-qnt', code: 'QNT', name: 'Quantitative Aptitude', icon: '📐', color: '#2563EB' },
+          { id: 'ssc-rsn', code: 'RSN', name: 'General Intelligence', icon: '🧩', color: '#7C3AED' },
+          { id: 'ssc-eng', code: 'ENG', name: 'English Comprehension', icon: '📖', color: '#DB2777' },
+          { id: 'ssc-ga', code: 'GA', name: 'General Awareness', icon: '🏛️', color: '#0D9488' },
+          { id: 'ssc-cmp', code: 'CMP', name: 'Computer & Typing', icon: '⌨️', color: '#D97706' }
+        ],
+        subjects: [
+          { name: 'Quantitative Aptitude', topics: ['Percentage & Ratio', 'Profit, Loss & SI/CI', 'Algebra & Identities', 'Trigonometry & Heights', 'Geometry & Mensuration 2D/3D', 'Number System & DI'] },
+          { name: 'General Intelligence & Reasoning', topics: ['Analogy & Classification', 'Number & Alphabet Series', 'Syllogism & Venn Diagrams', 'Matrix, Dice & Paper Folding', 'Statement & Assumptions'] },
+          { name: 'English Comprehension', topics: ['Active-Passive & Direct-Indirect', 'Vocabulary (Blackbook / PYQ)', 'Reading Comprehension & Cloze', 'Grammar Rules & Prepositions'] },
+          { name: 'General Awareness', topics: ['Static GK (Dance, Festivals, Books)', 'Ancient & Modern History', 'Polity Articles & Amendments', 'Physics, Chemistry & Biology', 'Current Affairs (Last 8 Months)'] },
+          { name: 'Computer & DEST Typing', topics: ['Computer Architecture & Memory', 'Networking, Cyber Security & Protocols', 'MS Office Shortcuts', '27 WPM Data Entry Speed Practice'] }
+        ]
+      },
+      SSC_CHSL: {
+        short: 'SSC CHSL',
+        name: 'SSC CHSL / CPO',
+        group: 'Group B / C • Staff Selection',
+        defaultPractice: 'math',
+        aiPrompt: 'Act as an SSC CHSL / CPO Examiner. Generate 1 Cloze Test passage (5 blanks) and 10 high-frequency Idioms & One-Word Substitutions for daily practice.',
+        tags: [
+          { id: 'chsl-qnt', code: 'QNT', name: 'Quantitative Aptitude', icon: '📐', color: '#2563EB' },
+          { id: 'chsl-rsn', code: 'RSN', name: 'Reasoning', icon: '🧩', color: '#7C3AED' },
+          { id: 'chsl-eng', code: 'ENG', name: 'English Language', icon: '📖', color: '#DB2777' },
+          { id: 'chsl-gk', code: 'GK', name: 'General Awareness', icon: '🏛️', color: '#0D9488' }
+        ],
+        subjects: [
+          { name: 'Quantitative Aptitude', topics: ['Arithmetic Fundamentals & Simplification', 'Algebra, Geometry & Trigonometry Basics'] },
+          { name: 'Reasoning', topics: ['Verbal & Non-Verbal Reasoning', 'Series, Coding & Syllogism'] },
+          { name: 'English Language', topics: ['Cloze Test, Comprehension & Grammar', 'Vocabulary & Error Spotting'] },
+          { name: 'GK / GS', topics: ['History, Geography, Polity & Current Affairs', 'Static GK & Science'] }
+        ]
+      },
+      BANK_PO: {
+        short: 'Bank PO',
+        name: 'IBPS / SBI PO & Clerk',
+        group: 'Group B • Banking Sector',
+        defaultPractice: 'math',
+        aiPrompt: 'Act as an IBPS PO Mains Examiner. Provide 1 Editorial Reading Comprehension passage (300 words) with 5 inference/tone questions and 1 descriptive Banking Essay topic (250 words).',
+        tags: [
+          { id: 'bnk-qnt', code: 'DI', name: 'Quant & Data Interpretation', icon: '📊', color: '#2563EB' },
+          { id: 'bnk-rsn', code: 'PUZ', name: 'Puzzles & Reasoning', icon: '🧩', color: '#7C3AED' },
+          { id: 'bnk-eng', code: 'ENG', name: 'Editorial English', icon: '📖', color: '#DB2777' },
+          { id: 'bnk-ga', code: 'BNK', name: 'Banking & Financial GA', icon: '🏦', color: '#0D9488' }
+        ],
+        subjects: [
+          { name: 'Quant & Data Interpretation', topics: ['Approximation, Quadratic Eq & Number Series', 'Data Interpretation (Bar, Pie, Line, Caselet)', 'Arithmetic Word Problems'] },
+          { name: 'Reasoning & Puzzles', topics: ['Floor, Box, Linear & Circular Seating Puzzles', 'Inequality, Syllogism, Blood Relation & Direction'] },
+          { name: 'English Language', topics: ['Editorial Reading Comprehension & Para Jumbles', 'Descriptive Letter & Essay Writing'] },
+          { name: 'Banking Awareness', topics: ['RBI Circulars, Monetary Policy & Financial News', 'Static Banking & Budget'] }
+        ]
+      },
+      RRB_NTPC: {
+        short: 'RRB NTPC',
+        name: 'RRB NTPC / Railway Graduate',
+        group: 'Group B / C • Indian Railways',
+        defaultPractice: 'math',
+        aiPrompt: 'Act as an RRB NTPC CBT-2 Examiner. Generate 15 rapid-fire General Science (Physics, Chemistry, Biology) and Railway/Static GK questions.',
+        tags: [
+          { id: 'rrb-mth', code: 'MTH', name: 'Mathematics', icon: '📐', color: '#2563EB' },
+          { id: 'rrb-rsn', code: 'RSN', name: 'General Intelligence', icon: '🧩', color: '#7C3AED' },
+          { id: 'rrb-sci', code: 'SCI', name: 'General Science', icon: '🔬', color: '#16A34A' },
+          { id: 'rrb-gk', code: 'GK', name: 'General Awareness', icon: '🚆', color: '#EA580C' }
+        ],
+        subjects: [
+          { name: 'Mathematics', topics: ['Number System, Decimals, Fractions, LCM/HCF', 'Percentage, Mensuration, Time & Work, TSD'] },
+          { name: 'General Intelligence', topics: ['Analogies, Series, Coding & Venn Diagrams', 'Puzzles & Data Sufficiency'] },
+          { name: 'General Science & GK', topics: ['General Science (Class 10 Level) & Static GK', 'Indian Polity, History & Current Affairs'] }
+        ]
+      },
+      UPSSSC_PET: {
+        short: 'UPSSSC PET',
+        name: 'UPSSSC PET / Lower Subordinate',
+        group: 'Group B / C • UP State',
+        defaultPractice: 'math',
+        aiPrompt: 'Act as a UPSSSC PET Examiner. Provide 2 Hindi Apatith Gadyansh (Unseen Passages) with 5 questions each and 10 UP Current Affairs & Static GK questions.',
+        tags: [
+          { id: 'pet-gs', code: 'GS', name: 'History, Polity & Economy', icon: '🏛️', color: '#0D9488' },
+          { id: 'pet-di', code: 'DI', name: 'Graph, Table & Math', icon: '📊', color: '#2563EB' },
+          { id: 'pet-hin', code: 'HIN', name: 'Samanya Hindi', icon: '🪔', color: '#EA580C' },
+          { id: 'pet-eng', code: 'ENG', name: 'English & Reasoning', icon: '📖', color: '#7C3AED' }
+        ],
+        subjects: [
+          { name: 'Indian History, Polity & Economy', topics: ['Indus Valley, Vedic, Buddhism & Jainism', 'Maurya, Gupta, Sultanate & Mughal', 'Indian National Movement (1857–1947)', 'Indian Constitution & Panchayati Raj', 'Five-Year Plans, GST & Reforms'] },
+          { name: 'Graph, Table & Elementary Math', topics: ['Graph Interpretation (20 Marks)', 'Table Analysis (20 Marks)', 'Percentage, Average & Fractions', 'Square Roots & Exponents'] },
+          { name: 'Samanya Hindi & Unseen Passage', topics: ['Sandhi, Vilom, Paryayvachi, Muhavare', 'Vakyansh ke liye Ek Shabd', 'Hindi Apatith Gadyansh (10 Marks)'] },
+          { name: 'English, Logic & Current Affairs', topics: ['English Grammar & Passage', 'Calendar, Clock, Coding & Blood Relation', 'National & UP Current Affairs', 'Static GK & Environment'] }
+        ]
+      }
+    };
+
+    const WRITING_TIPS = [
+      'Precis Golden Rule: Stick strictly to one-third of the passage length. Never add your own opinion, outside facts, or examples—summarize only the author\'s core logic.',
+      'IB Essay Structure: Use the SPEAR framework—Social, Political, Economic, Administrative, and Regional/Security dimensions—to make your 400-word essay multidimensional.',
+      'Always give your Precis a crisp 3-to-5-word title that captures the central theme, even if the question paper does not explicitly remind you.',
+      'Avoid copying exact phrases from the comprehension passage. Paraphrase ideas in clean, formal third-person past tense.',
+      'Keep sentences short (14–18 words) in Mains answers. Examiners reward clarity and structural flow over heavy vocabulary.'
+    ];
+
+    const MAINS_PROMPTS = {
+      essay: [
+        'Internal Security Challenges in India\'s Border Regions and Technological Countermeasures',
+        'Cyber Warfare and Artificial Intelligence: Emerging Threats to National Sovereignty',
+        'Balancing Rapid Infrastructure Growth with Ecological Conservation in the Himalayas',
+        'Role of Youth and Skill Development in India\'s Journey Towards a $5 Trillion Economy',
+        'Left-Wing Extremism: Evaluating Security Operations and Socio-Economic Integration'
+      ],
+      precis: [
+        'Intelligence gathering forms the backbone of proactive national security. Unlike reactive policing, intelligence anticipates threats before they materialize into crises. However, raw data from human and technical sources holds little value without rigorous analytical verification, cross-referencing, and timely dissemination to policy-makers.',
+        'Digital public infrastructure has transformed financial inclusion across rural India. By linking biometric identity with instant payment rails, millions of citizens now access direct benefit transfers without intermediaries. Yet, rising digital literacy gaps demand stronger cyber-hygiene awareness.'
+      ],
+      comprehension: [
+        'Read & Summarize: Modern geopolitics is increasingly shaped by supply-chain resilience rather than military alliances alone. Nations are diversifying semiconductor, rare-earth, and energy partnerships to insulate domestic economies from sudden geopolitical shocks.'
+      ]
+    };
+
+    function buildDefaultState() {
+      const today = getTodayISO();
+      const ib = EXAMS_DB.IB_ACIO;
+      return {
+        theme: 'light',
+        header: {
+          appTitle: 'The Planner',
+          appSubtitle: 'Focused & Consistent'
+        },
+        goal: {
+          examType: 'IB_ACIO',
+          title: ib.name,
+          startDate: today,
+          targetDate: addDaysISO(today, 90)
+        },
+        tags: JSON.parse(JSON.stringify(ib.tags)),
+        dayBlocks: {},
+        selectedDailyDate: today,
+        dailySlotsByDate: {
+          [today]: [
+            { id: 101, tagId: 'ib-ca', title: 'Daily Current Affairs & Defense News', startTime: '08:00', durationMins: 60, mode: 'Concept Study', done: false, loggedMins: 0 },
+            { id: 102, tagId: 'ib-qnt', title: 'Percentage & Ratio Speed Practice', startTime: '10:00', durationMins: 90, mode: 'Mock / PYQ Practice', done: false, loggedMins: 0 },
+            { id: 103, tagId: 'ib-gs', title: 'Indus Valley Civilisation + Revision', startTime: '14:00', durationMins: 90, mode: 'Revision', done: false, loggedMins: 0 },
+            { id: 104, tagId: 'ib-mns', title: 'Tier-2 Essay Writing (400 Words)', startTime: '18:00', durationMins: 60, mode: 'Answer Writing / Typing', done: false, loggedMins: 0 }
+          ]
+        },
+        templates: [
+          {
+            id: 'tpl-1',
+            name: 'IB ACIO 7-Hr Balanced Day',
+            slots: [
+              { tagId: 'ib-ca', title: 'Morning Newspaper & Current Affairs Notes', startTime: '07:30', durationMins: 60, mode: 'Concept Study' },
+              { tagId: 'ib-qnt', title: 'Arithmetic Concept + 30 PYQ Speed Drill', startTime: '09:30', durationMins: 90, mode: 'Mock / PYQ Practice' },
+              { tagId: 'ib-gs', title: 'Ancient History / Polity NCERT + Lucent', startTime: '12:00', durationMins: 90, mode: 'Concept Study' },
+              { tagId: 'ib-rsn', title: 'Reasoning Sectional Practice + Error Review', startTime: '16:30', durationMins: 60, mode: 'Mock / PYQ Practice' },
+              { tagId: 'ib-mns', title: 'Tier-2 Essay / Precis Writing + Revision', startTime: '20:30', durationMins: 60, mode: 'Answer Writing / Typing' }
+            ]
+          }
+        ],
+        activeSession: null,
+        syllabusExam: 'IB_ACIO',
+        customSubjectsByExam: {},
+        syllabusProgress: {},
+        writingTipIndex: 0,
+        mainsDrafts: [],
+        mathBestScore: null,
+        mathBestTime: null,
+        mocks: [],
+        pomoCompletedDate: today,
+        pomoCompletedCount: 0,
+        mistakes: [],
+        tomorrowTasks: ['', '', '']
+      };
+    }
+
+    let state = loadState();
+    let editingSlotId = null;
+    let editingTagId = null;
+    let statsPeriod = 'day';
+    let statsOffset = 0;
+    let liveSessionInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return buildDefaultState();
+        const parsed = JSON.parse(raw);
+        const base = buildDefaultState();
+        return {
+          ...base,
+          ...parsed,
+          header: { ...base.header, ...(parsed.header || {}) },
+          goal: { ...base.goal, ...(parsed.goal || {}) }
+        };
+      } catch (e) {
+        return buildDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage full! Export backup.');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      setTimeout(function() { el.style.opacity = '0'; }, 2100);
+    }
+
+    function getExamObj(key) {
+      return EXAMS_DB[key] || EXAMS_DB.IB_ACIO;
+    }
+
+    function getTagById(tagId) {
+      return state.tags.find(function(t) { return t.id === tagId; }) || state.tags[0] || { id: 'gen', code: 'STD', name: 'Study', icon: '📘', color: '#4A7C59' };
+    }
+
+    // ==================== THEME & NAVIGATION ====================
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const isDark = state.theme === 'dark';
+      document.getElementById('theme-icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('theme-icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#121413' : '#F7F6F2');
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      saveState();
+      applyTheme();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(function(el) { el.classList.add('hidden'); });
+      const activeSection = document.getElementById('tab-' + tabName);
+      activeSection.classList.remove('hidden');
+      activeSection.classList.remove('tab-fade');
+      void activeSection.offsetWidth;
+      activeSection.classList.add('tab-fade');
+
+      document.querySelectorAll('.nav-btn').forEach(function(btn) {
+        btn.style.color = 'var(--text-secondary)';
+        btn.classList.remove('font-bold');
+      });
+      const activeBtn = document.getElementById('nav-' + tabName);
+      activeBtn.style.color = 'var(--accent)';
+      activeBtn.classList.add('font-bold');
+
+      if (tabName === 'blocks') renderBlocks();
+      if (tabName === 'daily') renderDaily();
+      if (tabName === 'syllabus') renderSyllabus();
+      if (tabName === 'tools') {
+        renderStatistics();
+        renderMockGraph();
+        renderMistakes();
+      }
+      if (tabName === 'settings') renderSettings();
+    }
+
+    // ==================== HEADER & INLINE EDIT MODAL ====================
+    function updateHeader() {
+      const today = getTodayISO();
+      const examObj = getExamObj(state.goal.examType);
+      document.getElementById('header-app-title').textContent = state.header.appTitle || 'The Planner';
+      document.getElementById('header-exam-pill').textContent = examObj.short;
+      document.getElementById('header-subtitle').textContent = (state.header.appSubtitle || 'Focused & Consistent') + ' • ' + formatDisplayDate(today);
+
+      let streak = 0;
+      let cursor = today;
+      if (state.dayBlocks[cursor] !== 'done') cursor = addDaysISO(today, -1);
+      while (state.dayBlocks[cursor] === 'done') {
+        streak++;
+        cursor = addDaysISO(cursor, -1);
+      }
+      document.getElementById('streak-count').textContent = streak + 'd';
+    }
+
+    function openHeaderEditModal() {
+      document.getElementById('edit-app-title-input').value = state.header.appTitle || 'The Planner';
+      document.getElementById('edit-app-subtitle-input').value = state.header.appSubtitle || 'Focused & Consistent';
+      document.getElementById('edit-exam-title-input').value = state.goal.title || '';
+      document.getElementById('header-edit-modal').classList.remove('hidden');
+    }
+
+    function closeHeaderEditModal() {
+      document.getElementById('header-edit-modal').classList.add('hidden');
+    }
+
+    function saveHeaderEdit() {
+      const appTitle = document.getElementById('edit-app-title-input').value.trim();
+      const appSubtitle = document.getElementById('edit-app-subtitle-input').value.trim();
+      const goalTitle = document.getElementById('edit-exam-title-input').value.trim();
+      if (appTitle) state.header.appTitle = appTitle;
+      if (appSubtitle) state.header.appSubtitle = appSubtitle;
+      if (goalTitle) state.goal.title = goalTitle;
+      saveState();
+      updateHeader();
+      renderBlocks();
+      closeHeaderEditModal();
+      showToast('Header & goal updated!');
+    }
+
+    // ==================== TAB 1: BLOCKS (EDITABLE HOME) ====================
+    function updateHomeDates() {
+      const start = document.getElementById('home-start-date').value;
+      const target = document.getElementById('home-target-date').value;
+      if (!start || !target) return;
+      state.goal.startDate = start;
+      state.goal.targetDate = target;
+      saveState();
+      renderBlocks();
+      showToast('Countdown dates updated!');
+    }
+
+    function markTodayBlockDone() {
+      const today = getTodayISO();
+      state.dayBlocks[today] = 'done';
+      saveState();
+      renderBlocks();
+      updateHeader();
+      showToast('Today marked completed!');
+    }
+
+    function renderBlocks() {
+      const today = getTodayISO();
+      const examObj = getExamObj(state.goal.examType);
+      const { title, startDate, targetDate } = state.goal;
+
+      document.getElementById('goal-exam-badge').textContent = examObj.group;
+      document.getElementById('goal-title-display').textContent = title;
+      document.getElementById('home-start-date').value = startDate;
+      document.getElementById('home-target-date').value = targetDate;
+
+      const remaining = Math.max(0, daysBetween(today, targetDate));
+      document.getElementById('days-left-number').textContent = remaining;
+
+      const grid = document.getElementById('blocks-grid');
+      grid.innerHTML = '';
+
+      if (targetDate < startDate) {
+        grid.innerHTML = '<p class="col-span-7 text-xs text-center py-6 text-muted font-semibold">Target date must be after start date.</p>';
+        return;
+      }
+
+      const totalDays = Math.max(1, Math.min(366, daysBetween(startDate, targetDate) + 1));
+      let doneCount = 0;
+
+      for (let i = 0; i < totalDays; i++) {
+        const cellISO = addDaysISO(startDate, i);
+        const status = state.dayBlocks[cellISO];
+        const isToday = cellISO === today;
+        const isPast = cellISO < today;
+
+        if (status === 'done') doneCount++;
+
+        const p = cellISO.split('-').map(Number);
+        const dObj = new Date(p[0], p[1] - 1, p[2]);
+        const dayNum = String(dObj.getDate()).padStart(2, '0');
+        const monShort = dObj.toLocaleDateString('en-US', { month: 'short' });
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (isToday) btn.id = 'today-block-cell';
+        btn.title = formatDisplayDate(cellISO) + ' (Day ' + (i + 1) + ')';
+        btn.className = 'aspect-square rounded-lg flex flex-col items-center justify-center text-[10px] font-bold transition active:scale-90 border leading-tight';
+
+        if (status === 'done') {
+          btn.style.backgroundColor = 'var(--accent)';
+          btn.style.borderColor = 'var(--accent)';
+          btn.style.color = 'var(--accent-text)';
+        } else if (status === 'missed') {
+          btn.style.backgroundColor = 'var(--danger-soft)';
+          btn.style.borderColor = 'var(--danger-red)';
+          btn.style.color = 'var(--danger-red)';
+        } else if (isToday) {
+          btn.style.backgroundColor = 'var(--accent-soft)';
+          btn.style.borderColor = 'var(--accent)';
+          btn.style.borderWidth = '2px';
+          btn.style.color = 'var(--accent)';
+        } else if (isPast) {
+          btn.style.backgroundColor = 'var(--bg-subtle)';
+          btn.style.borderColor = 'var(--border-color)';
+          btn.style.color = 'var(--text-secondary)';
+        } else {
+          btn.style.backgroundColor = 'transparent';
+          btn.style.borderColor = 'var(--border-color)';
+          btn.style.color = 'var(--text-secondary)';
+          btn.style.opacity = '0.7';
+        }
+
+        btn.innerHTML = '<span>' + dayNum + '</span><span class="text-[8px] opacity-80 font-semibold">' + monShort + '</span>';
+
+        btn.onclick = function() {
+          const cur = state.dayBlocks[cellISO];
+          if (!cur) state.dayBlocks[cellISO] = 'done';
+          else if (cur === 'done') state.dayBlocks[cellISO] = 'missed';
+          else delete state.dayBlocks[cellISO];
+          saveState();
+          renderBlocks();
+          updateHeader();
+        };
+        grid.appendChild(btn);
+      }
+
+      const pct = Math.round((doneCount / totalDays) * 100);
+      document.getElementById('blocks-completed-count').textContent = doneCount;
+      document.getElementById('blocks-total-count').textContent = totalDays;
+      document.getElementById('blocks-pct-label').textContent = pct + '%';
+      document.getElementById('blocks-progress-bar').style.width = pct + '%';
+    }
+
+    function scrollToTodayBlock() {
+      const el = document.getElementById('today-block-cell');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      else showToast('Today is outside your configured date range');
+    }
+
+    // ==================== TAB 2: DAILY TIMELINE ====================
+    function getSlotsForDate(iso) {
+      if (!state.dailySlotsByDate[iso]) state.dailySlotsByDate[iso] = [];
+      return state.dailySlotsByDate[iso];
+    }
+
+    function selectDailyDate(iso) {
+      if (!iso) return;
+      state.selectedDailyDate = iso;
+      saveState();
+      renderDaily();
+    }
+
+    function shiftDailyDate(delta) {
+      selectDailyDate(addDaysISO(state.selectedDailyDate, delta));
+    }
+
+    function renderDaily() {
+      const dateISO = state.selectedDailyDate || getTodayISO();
+      document.getElementById('daily-date-picker').value = dateISO;
+      const slots = getSlotsForDate(dateISO).slice().sort(function(a, b) {
+        return (a.startTime || '').localeCompare(b.startTime || '');
+      });
+
+      let plannedMins = 0;
+      let loggedMins = 0;
+      let doneCount = 0;
+
+      slots.forEach(function(s) {
+        plannedMins += Number(s.durationMins || 0);
+        if (s.done) {
+          doneCount++;
+          loggedMins += Number(s.loggedMins || s.durationMins || 0);
+        }
+      });
+
+      document.getElementById('daily-summary-subtitle').textContent = formatMinsToHM(loggedMins) + ' logged • ' + doneCount + '/' + slots.length + ' sessions done';
+      document.getElementById('daily-hours-ratio').textContent = formatMinsToHM(loggedMins) + ' / ' + formatMinsToHM(plannedMins);
+      const pct = plannedMins > 0 ? Math.min(100, Math.round((loggedMins / plannedMins) * 100)) : 0;
+      document.getElementById('daily-progress-bar').style.width = pct + '%';
+
+      const container = document.getElementById('daily-slots-container');
+      if (slots.length === 0) {
+        container.innerHTML = '<div class="card-surface rounded-2xl p-8 text-center space-y-2">' +
+          '<p class="text-sm font-bold">No study sessions scheduled for ' + escapeHtml(formatDisplayDate(dateISO)) + '</p>' +
+          '<p class="text-xs text-muted">Tap "+ Add Study" or load a saved routine from "Templates".</p>' +
+          '</div>';
+        return;
+      }
+
+      container.innerHTML = slots.map(function(slot) {
+        const tag = getTagById(slot.tagId);
+        const isRunning = state.activeSession && state.activeSession.slotId === slot.id && state.activeSession.dateISO === dateISO;
+        return '<div class="flex gap-2.5 items-stretch">' +
+          '<div class="w-16 shrink-0 pt-2 text-right pr-1">' +
+            '<div class="text-xs font-extrabold leading-none">' + formatClock12(slot.startTime) + '</div>' +
+            '<div class="text-[10px] text-muted mt-1 font-semibold">' + formatMinsToHM(slot.durationMins) + '</div>' +
+          '</div>' +
+          '<div class="flex-1 card-surface rounded-2xl p-3.5 shadow-sm transition relative" style="border-left: 4px solid ' + tag.color + '; ' + (slot.done ? 'opacity: 0.78;' : '') + '">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="flex items-center gap-1.5 flex-wrap">' +
+                '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white" style="background-color: ' + tag.color + ';">' +
+                  '<span>' + escapeHtml(tag.icon) + '</span>' +
+                  '<span>' + escapeHtml(tag.code) + '</span>' +
+                  '<span class="opacity-90 font-medium">• ' + escapeHtml(tag.name) + '</span>' +
+                '</span>' +
+                '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md subtle-surface text-muted">' + escapeHtml(slot.mode || 'Study') + '</span>' +
+              '</div>' +
+              '<div class="flex items-center gap-1 shrink-0">' +
+                '<button type="button" onclick="openSlotModal(' + slot.id + ')" class="p-1 text-muted hover:opacity-80 text-xs" title="Edit">✎</button>' +
+                '<button type="button" onclick="deleteStudySlot(' + slot.id + ')" class="p-1 text-muted hover:text-red-500 text-xs" title="Delete">✕</button>' +
+              '</div>' +
+            '</div>' +
+            '<p class="text-sm font-bold mt-2 leading-snug ' + (slot.done ? 'line-through text-muted' : '') + '">' + escapeHtml(slot.title) + '</p>' +
+            '<div class="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t" style="border-color: var(--border-color);">' +
+              '<span class="text-[11px] font-semibold text-muted">' +
+                (slot.done ? '✅ Logged: ' + formatMinsToHM(slot.loggedMins || slot.durationMins) : '⏳ Target: ' + formatMinsToHM(slot.durationMins)) +
+              '</span>' +
+              '<div class="flex items-center gap-1.5">' +
+                (!slot.done && !isRunning ? '<button type="button" onclick="startBlockLiveTimer(' + slot.id + ')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold accent-soft-bg">▶ Start Timer</button>' : '') +
+                (isRunning ? '<button type="button" onclick="logActiveSessionNow()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold accent-bg animate-pulse">Log Now ✓</button>' : '') +
+                '<button type="button" onclick="toggleSlotDoneDirect(' + slot.id + ')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ' + (slot.done ? 'subtle-surface text-muted' : 'accent-bg') + '">' +
+                  (slot.done ? 'Undo' : 'Mark Done') +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function openSlotModal(slotId) {
+      editingSlotId = slotId || null;
+      const tagSelect = document.getElementById('slot-tag-input');
+      tagSelect.innerHTML = state.tags.map(function(t) {
+        return '<option value="' + t.id + '">' + escapeHtml(t.icon) + ' [' + escapeHtml(t.code) + '] ' + escapeHtml(t.name) + '</option>';
+      }).join('');
+
+      if (editingSlotId) {
+        const slot = getSlotsForDate(state.selectedDailyDate).find(function(s) { return s.id === editingSlotId; });
+        if (slot) {
+          document.getElementById('slot-modal-title').textContent = 'Edit Study Block';
+          tagSelect.value = slot.tagId;
+          document.getElementById('slot-title-input').value = slot.title;
+          document.getElementById('slot-start-time').value = slot.startTime;
+          document.getElementById('slot-duration-mins').value = slot.durationMins;
+          document.getElementById('slot-mode-input').value = slot.mode || 'Concept Study';
+        }
+      } else {
+        document.getElementById('slot-modal-title').textContent = 'Add Study Block';
+        document.getElementById('slot-title-input').value = '';
+        document.getElementById('slot-start-time').value = '09:00';
+        document.getElementById('slot-duration-mins').value = 60;
+      }
+      document.getElementById('slot-modal').classList.remove('hidden');
+    }
+
+    function closeSlotModal() {
+      document.getElementById('slot-modal').classList.add('hidden');
+      editingSlotId = null;
+    }
+
+    function saveStudySlot() {
+      const tagId = document.getElementById('slot-tag-input').value;
+      const title = document.getElementById('slot-title-input').value.trim();
+      const startTime = document.getElementById('slot-start-time').value || '09:00';
+      const durationMins = Math.max(5, parseInt(document.getElementById('slot-duration-mins').value, 10) || 60);
+      const mode = document.getElementById('slot-mode-input').value;
+
+      if (!title) { showToast('Enter a topic or description'); return; }
+
+      const slots = getSlotsForDate(state.selectedDailyDate);
+      if (editingSlotId) {
+        const idx = slots.findIndex(function(s) { return s.id === editingSlotId; });
+        if (idx > -1) slots[idx] = { ...slots[idx], tagId: tagId, title: title, startTime: startTime, durationMins: durationMins, mode: mode };
+      } else {
+        slots.push({ id: Date.now(), tagId: tagId, title: title, startTime: startTime, durationMins: durationMins, mode: mode, done: false, loggedMins: 0 });
+      }
+      saveState();
+      closeSlotModal();
+      renderDaily();
+      showToast('Study block saved!');
+    }
+
+    function deleteStudySlot(id) {
+      if (state.activeSession && state.activeSession.slotId === id) cancelActiveSession();
+      state.dailySlotsByDate[state.selectedDailyDate] = getSlotsForDate(state.selectedDailyDate).filter(function(s) { return s.id !== id; });
+      saveState();
+      renderDaily();
+    }
+
+    function toggleSlotDoneDirect(id) {
+      const slots = getSlotsForDate(state.selectedDailyDate);
+      const slot = slots.find(function(s) { return s.id === id; });
+      if (!slot) return;
+      slot.done = !slot.done;
+      slot.loggedMins = slot.done ? slot.durationMins : 0;
+      if (slot.done && state.selectedDailyDate === getTodayISO()) {
+        state.dayBlocks[getTodayISO()] = 'done';
+        updateHeader();
+      }
+      saveState();
+      renderDaily();
+    }
+
+    // ==================== LIVE TIMER + LOG NOW ====================
+    function startBlockLiveTimer(slotId) {
+      const dateISO = state.selectedDailyDate;
+      const slot = getSlotsForDate(dateISO).find(function(s) { return s.id === slotId; });
+      if (!slot) return;
+      state.activeSession = { dateISO: dateISO, slotId: slotId, startedAtMs: Date.now() };
+      saveState();
+      syncLiveSessionBanner();
+      renderDaily();
+      showToast('Live study timer started!');
+    }
+
+    function syncLiveSessionBanner() {
+      const banner = document.getElementById('live-session-banner');
+      if (liveSessionInterval) { clearInterval(liveSessionInterval); liveSessionInterval = null; }
+
+      if (!state.activeSession) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const dateISO = state.activeSession.dateISO;
+      const slotId = state.activeSession.slotId;
+      const startedAtMs = state.activeSession.startedAtMs;
+      const slot = getSlotsForDate(dateISO).find(function(s) { return s.id === slotId; });
+
+      if (!slot) {
+        state.activeSession = null;
+        saveState();
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const tag = getTagById(slot.tagId);
+      document.getElementById('live-banner-title').textContent = slot.title;
+      document.getElementById('live-banner-meta').textContent = tag.icon + ' ' + tag.name + ' • Target ' + slot.durationMins + 'm';
+      banner.classList.remove('hidden');
+
+      const tick = function() {
+        const elapsedSec = Math.max(1, Math.floor((Date.now() - startedAtMs) / 1000));
+        const m = Math.floor(elapsedSec / 60);
+        const s = elapsedSec % 60;
+        document.getElementById('live-banner-clock').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      };
+      tick();
+      liveSessionInterval = setInterval(tick, 1000);
+    }
+
+    function logActiveSessionNow() {
+      if (!state.activeSession) return;
+      const dateISO = state.activeSession.dateISO;
+      const slotId = state.activeSession.slotId;
+      const startedAtMs = state.activeSession.startedAtMs;
+      const slot = getSlotsForDate(dateISO).find(function(s) { return s.id === slotId; });
+      const elapsedMins = Math.max(1, Math.round((Date.now() - startedAtMs) / 60000));
+
+      if (slot) {
+        slot.done = true;
+        slot.loggedMins = elapsedMins;
+      }
+      if (dateISO === getTodayISO()) {
+        state.dayBlocks[getTodayISO()] = 'done';
+        updateHeader();
+      }
+      state.activeSession = null;
+      saveState();
+      syncLiveSessionBanner();
+      renderDaily();
+      showToast('Logged ' + elapsedMins + ' mins & marked Done!');
+    }
+
+    function cancelActiveSession() {
+      state.activeSession = null;
+      saveState();
+      syncLiveSessionBanner();
+      renderDaily();
+    }
+
+    // ==================== TEMPLATES ====================
+    function openTemplateModal() {
+      renderTemplatesList();
+      document.getElementById('template-modal').classList.remove('hidden');
+    }
+
+    function closeTemplateModal() {
+      document.getElementById('template-modal').classList.add('hidden');
+    }
+
+    function saveCurrentDayAsTemplate() {
+      const name = document.getElementById('new-template-name').value.trim();
+      const currentSlots = getSlotsForDate(state.selectedDailyDate);
+      if (!name) { showToast('Enter a template name'); return; }
+      if (currentSlots.length === 0) { showToast('Add at least 1 study block today first'); return; }
+
+      state.templates.unshift({
+        id: 'tpl-' + Date.now(),
+        name: name,
+        slots: currentSlots.map(function(s) {
+          return { tagId: s.tagId, title: s.title, startTime: s.startTime, durationMins: s.durationMins, mode: s.mode };
+        })
+      });
+      document.getElementById('new-template-name').value = '';
+      saveState();
+      renderTemplatesList();
+      showToast('Template saved!');
+    }
+
+    function renderTemplatesList() {
+      const list = document.getElementById('templates-list');
+      if (state.templates.length === 0) {
+        list.innerHTML = '<p class="text-xs text-muted text-center py-4">No templates saved yet.</p>';
+        return;
+      }
+      list.innerHTML = state.templates.map(function(tpl) {
+        const totalMins = tpl.slots.reduce(function(acc, s) { return acc + Number(s.durationMins || 0); }, 0);
+        return '<div class="p-3 rounded-xl subtle-surface flex items-center justify-between gap-2">' +
+          '<div class="min-w-0">' +
+            '<h4 class="text-xs font-bold truncate">' + escapeHtml(tpl.name) + '</h4>' +
+            '<p class="text-[11px] text-muted">' + tpl.slots.length + ' blocks • ' + formatMinsToHM(totalMins) + '</p>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<button type="button" onclick="applyTemplateToCurrentDay(\'' + tpl.id + '\')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold accent-bg">Load</button>' +
+            '<button type="button" onclick="deleteTemplate(\'' + tpl.id + '\')" class="p-1.5 text-muted hover:text-red-500 text-xs">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function applyTemplateToCurrentDay(tplId) {
+      const tpl = state.templates.find(function(t) { return t.id === tplId; });
+      if (!tpl) return;
+      const dateISO = state.selectedDailyDate;
+      state.dailySlotsByDate[dateISO] = tpl.slots.map(function(s, idx) {
+        return {
+          id: Date.now() + idx,
+          tagId: s.tagId,
+          title: s.title,
+          startTime: s.startTime,
+          durationMins: s.durationMins,
+          mode: s.mode || 'Concept Study',
+          done: false,
+          loggedMins: 0
+        };
+      });
+      saveState();
+      closeTemplateModal();
+      renderDaily();
+      showToast('Loaded "' + tpl.name + '"!');
+    }
+
+    function deleteTemplate(tplId) {
+      state.templates = state.templates.filter(function(t) { return t.id !== tplId; });
+      saveState();
+      renderTemplatesList();
+    }
+
+    // ==================== TAB 3: PRACTICE (BOTH MODES ALWAYS ACCESSIBLE) ====================
+    function switchPracticeSub(sub) {
+      const isMains = sub === 'mains';
+      document.getElementById('practice-sub-mains').classList.toggle('hidden', !isMains);
+      document.getElementById('practice-sub-math').classList.toggle('hidden', isMains);
+
+      const btnMains = document.getElementById('sub-btn-mains');
+      const btnMath = document.getElementById('sub-btn-math');
+      btnMains.style.backgroundColor = isMains ? 'var(--bg-card)' : 'transparent';
+      btnMains.style.color = isMains ? 'var(--accent)' : 'var(--text-secondary)';
+      btnMath.style.backgroundColor = !isMains ? 'var(--bg-card)' : 'transparent';
+      btnMath.style.color = !isMains ? 'var(--accent)' : 'var(--text-secondary)';
+    }
+
+    function renderPracticeExamPrompts() {
+      const examObj = getExamObj(state.goal.examType);
+      document.getElementById('ai-daily-prompt-text').textContent = examObj.aiPrompt;
+      document.getElementById('daily-tip-text').textContent = WRITING_TIPS[state.writingTipIndex % WRITING_TIPS.length];
+    }
+
+    function copyDailyAIPrompt() {
+      const text = document.getElementById('ai-daily-prompt-text').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast('AI Prompt copied! Paste in Gemini/ChatGPT');
+        }).catch(function() {
+          showToast('Prompt selected—tap Copy');
+        });
+      } else {
+        showToast('Select prompt text and tap Copy');
+      }
+    }
+
+    function nextWritingTip() {
+      state.writingTipIndex = (state.writingTipIndex + 1) % WRITING_TIPS.length;
+      saveState();
+      renderPracticeExamPrompts();
+    }
+
+    let mainsInterval = null;
+    let mainsSecondsLeft = 1800;
+    let mainsRunning = false;
+
+    function loadRandomMainsPrompt() {
+      const type = document.getElementById('mains-type-select').value;
+      const list = MAINS_PROMPTS[type];
+      document.getElementById('mains-prompt-text').textContent = list[Math.floor(Math.random() * list.length)];
+      const configMap = {
+        essay: { tag: 'ESSAY PROMPT', target: '/ 400 words', mins: 30 },
+        precis: { tag: 'PRECIS PASSAGE (1/3RD)', target: '/ ~45 words', mins: 20 },
+        comprehension: { tag: 'COMPREHENSION PASSAGE', target: '/ 150 words', mins: 20 }
+      };
+      const config = configMap[type];
+      document.getElementById('mains-prompt-tag').textContent = config.tag;
+      document.getElementById('mains-word-target').textContent = ' ' + config.target;
+      resetMainsTimer(config.mins * 60);
+    }
+
+    function openCustomPromptModal() { document.getElementById('custom-prompt-modal').classList.remove('hidden'); }
+    function closeCustomPromptModal() { document.getElementById('custom-prompt-modal').classList.add('hidden'); }
+    function applyCustomPrompt() {
+      const txt = document.getElementById('custom-prompt-input').value.trim();
+      if (txt) {
+        document.getElementById('mains-prompt-text').textContent = txt;
+        document.getElementById('mains-prompt-tag').textContent = 'PASTED PASSAGE / CUSTOM TOPIC';
+      }
+      closeCustomPromptModal();
+    }
+
+    function toggleMainsTimer() {
+      if (mainsRunning) {
+        clearInterval(mainsInterval);
+        mainsRunning = false;
+        document.getElementById('mains-timer-btn').textContent = 'Resume';
+      } else {
+        mainsRunning = true;
+        document.getElementById('mains-timer-btn').textContent = 'Pause';
+        mainsInterval = setInterval(function() {
+          if (mainsSecondsLeft > 0) {
+            mainsSecondsLeft--;
+            updateMainsTimerDisplay();
+          } else {
+            clearInterval(mainsInterval);
+            mainsRunning = false;
+            showToast('Time is up!');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetMainsTimer(secs) {
+      clearInterval(mainsInterval);
+      mainsRunning = false;
+      const type = document.getElementById('mains-type-select').value;
+      mainsSecondsLeft = (typeof secs === 'number') ? secs : (type === 'essay' ? 1800 : 1200);
+      document.getElementById('mains-timer-btn').textContent = 'Start Timer';
+      updateMainsTimerDisplay();
+    }
+
+    function updateMainsTimerDisplay() {
+      const m = Math.floor(mainsSecondsLeft / 60);
+      const s = mainsSecondsLeft % 60;
+      document.getElementById('mains-timer-display').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function updateMainsWordCount() {
+      const text = document.getElementById('mains-editor').value.trim();
+      document.getElementById('mains-word-count').textContent = text ? text.split(/\s+/).length : 0;
+    }
+
+    function clearMainsEditor() {
+      document.getElementById('mains-editor').value = '';
+      updateMainsWordCount();
+    }
+
+    function saveMainsSubmission() {
+      const content = document.getElementById('mains-editor').value.trim();
+      if (!content) { showToast('Write something before saving'); return; }
+      const words = content.split(/\s+/).length;
+      const prompt = document.getElementById('mains-prompt-text').textContent;
+      state.mainsDrafts.unshift({ id: Date.now(), date: formatDisplayDate(getTodayISO()), prompt: prompt, content: content, words: words });
+
+      const today = getTodayISO();
+      const mainsTag = state.tags.find(function(t) { return t.code === 'MNS' || t.code === 'P-2' || t.code === 'ENG'; }) || state.tags[0];
+      getSlotsForDate(today).push({
+        id: Date.now() + 1,
+        tagId: mainsTag.id,
+        title: 'Mains Practice (' + words + 'w): ' + prompt.slice(0, 36) + '...',
+        startTime: new Date().toTimeString().slice(0, 5),
+        durationMins: 30,
+        mode: 'Answer Writing / Typing',
+        done: true,
+        loggedMins: 30
+      });
+
+      saveState();
+      renderSavedDrafts();
+      showToast('Saved (' + words + 'w) & logged 30m study!');
+    }
+
+    function renderSavedDrafts() {
+      document.getElementById('saved-drafts-count').textContent = state.mainsDrafts.length;
+      const list = document.getElementById('saved-drafts-list');
+      if (state.mainsDrafts.length === 0) {
+        list.innerHTML = '<p class="text-xs text-muted">No drafts saved yet.</p>';
+        return;
+      }
+      list.innerHTML = state.mainsDrafts.map(function(d) {
+        return '<div class="p-2.5 rounded-xl subtle-surface flex items-start justify-between gap-2">' +
+          '<div class="min-w-0">' +
+            '<p class="text-xs font-bold truncate">' + escapeHtml(d.prompt) + '</p>' +
+            '<p class="text-[11px] text-muted">' + escapeHtml(d.date) + ' • ' + d.words + ' words</p>' +
+          '</div>' +
+          '<button type="button" onclick="deleteDraft(' + d.id + ')" class="text-xs text-muted hover:text-red-500 px-1.5">✕</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    function deleteDraft(id) {
+      state.mainsDrafts = state.mainsDrafts.filter(function(d) { return d.id !== id; });
+      saveState();
+      renderSavedDrafts();
+    }
+
+    // MATH DRILLS (INCLUDES MUL, SQ/CUBE, PCT, PROFIT, RATIO, TSD)
+    let mathQuestions = [], mathCurrentIndex = 0, mathScore = 0, mathStartTime = 0, mathTimerInt = null, mathHistory = [];
+
+    function generateMathQuestion(topic) {
+      const pool = ['mul', 'sq', 'percentage', 'profit', 'ratio', 'tsd'];
+      const pick = topic === 'mixed' ? pool[Math.floor(Math.random() * pool.length)] : topic;
+      if (pick === 'mul') {
+        const a = Math.floor(Math.random() * 28) + 12;
+        const b = Math.floor(Math.random() * 19) + 11;
+        return { q: a + ' × ' + b + ' = ?', ans: a * b };
+      }
+      if (pick === 'sq') {
+        if (Math.random() > 0.35) {
+          const n = Math.floor(Math.random() * 34) + 12;
+          return { q: n + '² = ?', ans: n * n };
+        }
+        const c = Math.floor(Math.random() * 14) + 6;
+        return { q: c + '³ = ?', ans: c * c * c };
+      }
+      if (pick === 'percentage') {
+        const pct = [12.5, 15, 16, 20, 25, 35, 40, 60, 75][Math.floor(Math.random() * 9)];
+        const base = (Math.floor(Math.random() * 18) + 2) * 40;
+        return { q: pct + '% of ' + base + ' = ?', ans: (pct / 100) * base };
+      }
+      if (pick === 'profit') {
+        const cp = (Math.floor(Math.random() * 15) + 5) * 50;
+        const p = [10, 12, 15, 20, 25, 30][Math.floor(Math.random() * 6)];
+        return { q: 'CP = ₹' + cp + ', Profit = ' + p + '%. Find SP:', ans: cp + (cp * p) / 100 };
+      }
+      if (pick === 'ratio') {
+        const a = Math.floor(Math.random() * 6) + 2;
+        const b = Math.floor(Math.random() * 6) + 3;
+        const mult = (Math.floor(Math.random() * 12) + 4) * 5;
+        return { q: 'A:B = ' + a + ':' + b + ', Sum = ' + ((a + b) * mult) + '. Find B:', ans: b * mult };
+      }
+      const speed = [36, 45, 54, 72, 90][Math.floor(Math.random() * 5)];
+      const secs = (Math.floor(Math.random() * 6) + 2) * 10;
+      return { q: 'Speed = ' + speed + ' km/h. Distance (m) in ' + secs + 's?', ans: (speed * 5 / 18) * secs };
+    }
+
+    function startMathDrill() {
+      const topic = document.getElementById('math-topic-select').value;
+      mathQuestions = Array.from({ length: 10 }, function() { return generateMathQuestion(topic); });
+      mathCurrentIndex = 0;
+      mathScore = 0;
+      mathHistory = [];
+      mathStartTime = Date.now();
+      document.getElementById('math-idle-view').classList.add('hidden');
+      document.getElementById('math-result-view').classList.add('hidden');
+      document.getElementById('math-active-view').classList.remove('hidden');
+      showNextMathQuestion();
+      clearInterval(mathTimerInt);
+      mathTimerInt = setInterval(function() {
+        document.getElementById('math-live-timer').textContent = ((Date.now() - mathStartTime) / 1000).toFixed(1) + 's';
+      }, 100);
+    }
+
+    function showNextMathQuestion() {
+      if (mathCurrentIndex >= 10) { finishMathDrill(); return; }
+      document.getElementById('math-q-progress').textContent = 'Question ' + (mathCurrentIndex + 1) + ' of 10';
+      document.getElementById('math-question-text').textContent = mathQuestions[mathCurrentIndex].q;
+      const inp = document.getElementById('math-answer-input');
+      inp.value = '';
+      inp.focus();
+    }
+
+    function submitMathAnswer(e) {
+      e.preventDefault();
+      const userVal = parseFloat(document.getElementById('math-answer-input').value);
+      const cur = mathQuestions[mathCurrentIndex];
+      const ok = Math.abs(userVal - cur.ans) < 0.05;
+      if (ok) mathScore++;
+      mathHistory.push({ q: cur.q, user: userVal, correct: cur.ans, ok: ok });
+      mathCurrentIndex++;
+      showNextMathQuestion();
+    }
+
+    function finishMathDrill() {
+      clearInterval(mathTimerInt);
+      const totalSec = parseFloat(((Date.now() - mathStartTime) / 1000).toFixed(1));
+      if (state.mathBestScore === null || mathScore > state.mathBestScore || (mathScore === state.mathBestScore && totalSec < state.mathBestTime)) {
+        state.mathBestScore = mathScore;
+        state.mathBestTime = totalSec;
+        saveState();
+      }
+      document.getElementById('math-active-view').classList.add('hidden');
+      document.getElementById('math-result-view').classList.remove('hidden');
+      document.getElementById('math-final-score').textContent = mathScore + '/10';
+      document.getElementById('math-final-stats').textContent = 'Time: ' + totalSec + 's • Avg: ' + (totalSec / 10).toFixed(1) + 's/question';
+      document.getElementById('math-review-list').innerHTML = mathHistory.map(function(h, idx) {
+        return '<div class="flex justify-between items-center py-1 border-b last:border-none" style="border-color: var(--border-color);">' +
+          '<span class="truncate pr-2">' + (idx + 1) + '. ' + escapeHtml(h.q) + '</span>' +
+          '<span class="font-bold shrink-0 ' + (h.ok ? 'text-emerald-600' : 'text-red-500') + '">' + (h.ok ? '✓ ' + h.correct : '✗ ' + h.user + ' (' + h.correct + ')') + '</span>' +
+        '</div>';
+      }).join('');
+      updateMathBestDisplay();
+    }
+
+    function updateMathBestDisplay() {
+      document.getElementById('math-best-score').textContent = state.mathBestScore !== null ? state.mathBestScore + '/10' : '--';
+      document.getElementById('math-best-time').textContent = state.mathBestTime !== null ? state.mathBestTime + 's' : '--';
+    }
+
+    // ==================== TAB 4: SYLLABUS + SPACED REPETITION + CUSTOM TOPICS ====================
+    function populateExamDropdowns() {
+      const optionsHtml = '<optgroup label="Group A Services">' +
+        '<option value="UPSC_CSE">UPSC Civil Services (IAS / IPS)</option>' +
+        '<option value="STATE_PCS">State PCS (UPPSC / BPSC Upper)</option>' +
+        '<option value="UPSC_CAPF">UPSC CAPF (Assistant Commandant)</option>' +
+      '</optgroup>' +
+      '<optgroup label="Group B & C Services">' +
+        '<option value="IB_ACIO">IB ACIO Grade-II / Executive</option>' +
+        '<option value="SSC_CGL">SSC CGL (Group B & C Posts)</option>' +
+        '<option value="SSC_CHSL">SSC CHSL / CPO</option>' +
+        '<option value="BANK_PO">IBPS / SBI PO & Clerk</option>' +
+        '<option value="RRB_NTPC">RRB NTPC / Railway Graduate</option>' +
+        '<option value="UPSSSC_PET">UPSSSC PET / Lower Subordinate</option>' +
+      '</optgroup>';
+      document.getElementById('syllabus-exam-select').innerHTML = optionsHtml;
+      document.getElementById('set-exam-type').innerHTML = optionsHtml;
+    }
+
+    function switchSyllabusExam(examKey) {
+      state.syllabusExam = examKey;
+      saveState();
+      renderSyllabus();
+    }
+
+    function getCombinedSubjectsForExam(examKey) {
+      const baseSubjects = getExamObj(examKey).subjects.map(function(s) {
+        return { name: s.name, topics: s.topics.slice() };
+      });
+      const customList = state.customSubjectsByExam[examKey] || [];
+      customList.forEach(function(item) {
+        let found = baseSubjects.find(function(s) { return s.name.toLowerCase() === item.subject.toLowerCase(); });
+        if (!found) {
+          found = { name: item.subject, topics: [] };
+          baseSubjects.push(found);
+        }
+        found.topics.push(item.topic);
+      });
+      return baseSubjects;
+    }
+
+    function addCustomSyllabusTopic() {
+      const sub = document.getElementById('new-syllabus-subject').value.trim() || 'Custom Topics';
+      const top = document.getElementById('new-syllabus-topic').value.trim();
+      if (!top) { showToast('Enter a topic name'); return; }
+      const examKey = state.syllabusExam || state.goal.examType || 'IB_ACIO';
+      if (!state.customSubjectsByExam[examKey]) state.customSubjectsByExam[examKey] = [];
+      state.customSubjectsByExam[examKey].push({ subject: sub, topic: top });
+      document.getElementById('new-syllabus-topic').value = '';
+      saveState();
+      renderSyllabus();
+      showToast('Custom topic added!');
+    }
+
+    function getTopicRecord(key) {
+      const val = state.syllabusProgress[key];
+      if (!val) return { completedDate: null, r1: false, r2: false, r3: false, lastRevisedDate: null };
+      if (val === true) return { completedDate: getTodayISO(), r1: false, r2: false, r3: false, lastRevisedDate: null };
+      return val;
+    }
+
+    function toggleTopicMastery(key) {
+      const rec = getTopicRecord(key);
+      if (rec.completedDate) {
+        delete state.syllabusProgress[key];
+      } else {
+        state.syllabusProgress[key] = { completedDate: getTodayISO(), r1: false, r2: false, r3: false, lastRevisedDate: getTodayISO() };
+      }
+      saveState();
+      renderSyllabus();
+    }
+
+    function toggleTopicRevisionStep(key, stepName) {
+      const rec = getTopicRecord(key);
+      if (!rec.completedDate) rec.completedDate = getTodayISO();
+      rec[stepName] = !rec[stepName];
+      rec.lastRevisedDate = getTodayISO();
+      state.syllabusProgress[key] = rec;
+      saveState();
+      renderSyllabus();
+      if (rec[stepName]) showToast('Marked ' + stepName.toUpperCase() + ' Revision Complete!');
+    }
+
+    function markDueRevisionComplete(key) {
+      const rec = getTopicRecord(key);
+      if (!rec.r1) rec.r1 = true;
+      else if (!rec.r2) rec.r2 = true;
+      else if (!rec.r3) rec.r3 = true;
+      rec.lastRevisedDate = getTodayISO();
+      state.syllabusProgress[key] = rec;
+      saveState();
+      renderSyllabus();
+      showToast('Revision logged! Next cycle scheduled.');
+    }
+
+    function renderSyllabus() {
+      const examKey = state.syllabusExam || state.goal.examType || 'IB_ACIO';
+      document.getElementById('syllabus-exam-select').value = examKey;
+      const subjects = getCombinedSubjectsForExam(examKey);
+      const today = getTodayISO();
+
+      let totalTopics = 0;
+      let doneTopics = 0;
+      const dueTopics = [];
+
+      const listEl = document.getElementById('syllabus-subjects-list');
+      listEl.innerHTML = subjects.map(function(sub, sIdx) {
+        let subDone = 0;
+        const topicsHTML = sub.topics.map(function(topic, tIdx) {
+          totalTopics++;
+          const key = examKey + '_' + sIdx + '_' + tIdx;
+          const rec = getTopicRecord(key);
+          const isMastered = Boolean(rec.completedDate);
+
+          if (isMastered) {
+            doneTopics++;
+            subDone++;
+            const anchorDate = rec.lastRevisedDate || rec.completedDate;
+            const daysSince = daysBetween(anchorDate, today);
+            const allRevsDone = rec.r1 && rec.r2 && rec.r3;
+            const targetGap = !rec.r1 ? 1 : (!rec.r2 ? 3 : (!rec.r3 ? 7 : 21));
+
+            if (!allRevsDone && daysSince >= targetGap) {
+              dueTopics.push({
+                key: key,
+                topic: topic,
+                subject: sub.name,
+                daysSince: daysSince,
+                stage: !rec.r1 ? 'R1 (Day 1)' : (!rec.r2 ? 'R2 (Day 3)' : 'R3 (Day 7)')
+              });
+            }
+          }
+
+          const revButtons = ['r1', 'r2', 'r3'].map(function(rKey, rIdx) {
+            return '<button type="button" onclick="toggleTopicRevisionStep(\'' + key + '\', \'' + rKey + '\')" class="px-1.5 py-0.5 rounded text-[10px] font-bold border transition ' + (rec[rKey] ? 'accent-bg border-transparent' : 'subtle-surface text-muted') + '" title="Revision ' + (rIdx + 1) + '">R' + (rIdx + 1) + '</button>';
+          }).join('');
+
+          return '<div class="py-2.5 px-2.5 rounded-xl border-b last:border-none" style="border-color: var(--border-color);">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<label class="flex items-start gap-2.5 cursor-pointer flex-1">' +
+                '<input type="checkbox" ' + (isMastered ? 'checked' : '') + ' onchange="toggleTopicMastery(\'' + key + '\')" class="!w-4 !h-4 mt-0.5 rounded accent-emerald-600 shrink-0" />' +
+                '<div class="min-w-0">' +
+                  '<span class="text-xs font-bold leading-snug block ' + (isMastered ? 'line-through text-muted' : '') + '">' + escapeHtml(topic) + '</span>' +
+                  (isMastered ? '<span class="text-[10px] text-muted">Studied: ' + rec.completedDate + '</span>' : '') +
+                '</div>' +
+              '</label>' +
+              '<div class="flex items-center gap-1 shrink-0">' + revButtons + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        return '<details class="card-surface rounded-2xl overflow-hidden shadow-sm" ' + (sIdx === 0 ? 'open' : '') + '>' +
+          '<summary class="p-4 flex items-center justify-between cursor-pointer list-none font-extrabold text-sm select-none">' +
+            '<span>' + escapeHtml(sub.name) + '</span>' +
+            '<span class="text-xs font-extrabold px-2.5 py-1 rounded-full accent-soft-bg">' + subDone + '/' + sub.topics.length + '</span>' +
+          '</summary>' +
+          '<div class="px-3 pb-3 pt-1 border-t" style="border-color: var(--border-color);">' + topicsHTML + '</div>' +
+        '</details>';
+      }).join('');
+
+      const overallPct = totalTopics > 0 ? Math.round((doneTopics / totalTopics) * 100) : 0;
+      document.getElementById('syllabus-overall-pct').textContent = overallPct + '% (' + doneTopics + '/' + totalTopics + ')';
+      document.getElementById('syllabus-overall-bar').style.width = overallPct + '%';
+
+      document.getElementById('revision-due-badge').textContent = dueTopics.length + ' Due';
+      const dueListEl = document.getElementById('revision-due-list');
+      if (dueTopics.length === 0) {
+        dueListEl.innerHTML = '<p class="text-xs text-muted py-1">All caught up! Tick topics below to schedule automatic 1-3-7-21 day revisions.</p>';
+      } else {
+        dueListEl.innerHTML = dueTopics.map(function(d) {
+          return '<div class="p-2.5 rounded-xl subtle-surface flex items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<p class="text-xs font-bold truncate">' + escapeHtml(d.topic) + '</p>' +
+              '<p class="text-[10px] text-muted">' + escapeHtml(d.subject) + ' • <strong class="accent-text">' + d.stage + '</strong> (' + d.daysSince + 'd ago)</p>' +
+            '</div>' +
+            '<button type="button" onclick="markDueRevisionComplete(\'' + d.key + '\')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold accent-bg shrink-0">Revised ✓</button>' +
+          '</div>';
+        }).join('');
+      }
+    }
+
+    // ==================== TAB 5: TOOLS (STATS + MOCK GRAPH + POMO + NOTES + TOMORROW) ====================
+    function switchToolsSub(sub) {
+      ['stats', 'mocks', 'pomodoro', 'mistakes', 'tomorrow'].forEach(function(key) {
+        document.getElementById('tools-sub-' + key).classList.toggle('hidden', key !== sub);
+        const btn = document.getElementById('tool-btn-' + key);
+        btn.style.backgroundColor = key === sub ? 'var(--bg-card)' : 'transparent';
+        btn.style.color = key === sub ? 'var(--accent)' : 'var(--text-secondary)';
+      });
+      if (sub === 'stats') renderStatistics();
+      if (sub === 'mocks') renderMockGraph();
+      if (sub === 'mistakes') renderMistakes();
+    }
+
+    // 5A. Statistics Donut Chart
+    function setStatsPeriod(period) {
+      statsPeriod = period;
+      statsOffset = 0;
+      renderStatistics();
+    }
+
+    function shiftStatsOffset(delta) {
+      statsOffset += delta;
+      renderStatistics();
+    }
+
+    function getStatsDateRange() {
+      const today = getTodayISO();
+      const parts = today.split('-').map(Number);
+      const y = parts[0], m = parts[1], d = parts[2];
+      const base = new Date(y, m - 1, d);
+
+      if (statsPeriod === 'day') {
+        const target = addDaysISO(today, statsOffset);
+        return { startISO: target, endISO: target, label: target === today ? 'Today (' + formatDisplayDate(target) + ')' : formatDisplayDate(target) };
+      }
+      if (statsPeriod === 'week') {
+        const ref = new Date(base);
+        ref.setDate(ref.getDate() + statsOffset * 7);
+        const dayOfWeek = ref.getDay();
+        const start = new Date(ref); start.setDate(ref.getDate() - dayOfWeek);
+        const end = new Date(start); end.setDate(start.getDate() + 6);
+        const sISO = start.getFullYear() + '-' + String(start.getMonth() + 1).padStart(2, '0') + '-' + String(start.getDate()).padStart(2, '0');
+        const eISO = end.getFullYear() + '-' + String(end.getMonth() + 1).padStart(2, '0') + '-' + String(end.getDate()).padStart(2, '0');
+        return { startISO: sISO, endISO: eISO, label: formatDisplayDate(sISO).slice(5, 11) + ' – ' + formatDisplayDate(eISO).slice(5, 11) };
+      }
+      if (statsPeriod === 'month') {
+        const ref = new Date(y, m - 1 + statsOffset, 1);
+        const sISO = ref.getFullYear() + '-' + String(ref.getMonth() + 1).padStart(2, '0') + '-01';
+        const lastDay = new Date(ref.getFullYear(), ref.getMonth() + 1, 0).getDate();
+        const eISO = ref.getFullYear() + '-' + String(ref.getMonth() + 1).padStart(2, '0') + '-' + String(lastDay).padStart(2, '0');
+        return { startISO: sISO, endISO: eISO, label: ref.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) };
+      }
+      const targetYear = y + statsOffset;
+      return { startISO: targetYear + '-01-01', endISO: targetYear + '-12-31', label: 'Year ' + targetYear };
+    }
+
+    function renderStatistics() {
+      ['day', 'week', 'month', 'year'].forEach(function(p) {
+        const btn = document.getElementById('stats-period-' + p);
+        btn.style.backgroundColor = p === statsPeriod ? 'var(--accent)' : 'transparent';
+        btn.style.color = p === statsPeriod ? 'var(--accent-text)' : 'var(--text-secondary)';
+      });
+
+      const range = getStatsDateRange();
+      document.getElementById('stats-range-label').textContent = range.label;
+
+      const tagTotals = {};
+      let totalLoggedMins = 0, totalPlannedMins = 0, completedBlocks = 0, pendingBlocks = 0, missedPastBlocks = 0;
+      const today = getTodayISO();
+
+      Object.keys(state.dailySlotsByDate).forEach(function(dateKey) {
+        if (dateKey >= range.startISO && dateKey <= range.endISO) {
+          (state.dailySlotsByDate[dateKey] || []).forEach(function(s) {
+            totalPlannedMins += Number(s.durationMins || 0);
+            if (s.done) {
+              completedBlocks++;
+              const mins = Number(s.loggedMins || s.durationMins || 0);
+              totalLoggedMins += mins;
+              tagTotals[s.tagId] = (tagTotals[s.tagId] || 0) + mins;
+            } else {
+              pendingBlocks++;
+              if (dateKey < today) missedPastBlocks++;
+            }
+          });
+        }
+      });
+
+      const totalBlocks = completedBlocks + pendingBlocks;
+      document.getElementById('stats-center-hours').textContent = formatMinsToHM(totalLoggedMins);
+
+      const efficiencyPct = totalPlannedMins > 0 ? Math.min(100, Math.round((totalLoggedMins / totalPlannedMins) * 100)) : 0;
+      const distractionControlPct = totalBlocks > 0 ? Math.max(0, Math.round(((totalBlocks - missedPastBlocks) / totalBlocks) * 100)) : 100;
+
+      document.getElementById('stats-efficiency-score').textContent = efficiencyPct + '%';
+      document.getElementById('stats-efficiency-sub').textContent = formatMinsToHM(totalLoggedMins) + ' of ' + formatMinsToHM(totalPlannedMins) + ' planned';
+      document.getElementById('stats-distraction-score').textContent = distractionControlPct + '%';
+      document.getElementById('stats-distraction-sub').textContent = missedPastBlocks + ' skipped/missed blocks';
+
+      const compPct = totalBlocks > 0 ? Math.round((completedBlocks / totalBlocks) * 100) : 0;
+      const pendPct = totalBlocks > 0 ? 100 - compPct : 0;
+      document.getElementById('stats-completed-blocks').textContent = completedBlocks + ' (' + compPct + '%)';
+      document.getElementById('stats-pending-blocks').textContent = pendingBlocks + ' (' + pendPct + '%)';
+
+      const svg = document.getElementById('stats-donut-svg');
+      const r = 82;
+      const circumference = 2 * Math.PI * r;
+
+      if (totalLoggedMins === 0) {
+        svg.innerHTML = '<circle cx="110" cy="110" r="' + r + '" fill="none" stroke="var(--bg-subtle)" stroke-width="26" />';
+        document.getElementById('stats-tag-breakdown').innerHTML = '<p class="text-xs text-muted text-center py-2">No completed study blocks in this period yet. Tap <strong>Mark Done</strong> or <strong>Log Now</strong> on any study block to see your breakdown.</p>';
+        return;
+      }
+
+      let offsetAccum = 0;
+      const entries = Object.entries(tagTotals).sort(function(a, b) { return b[1] - a[1]; });
+
+      svg.innerHTML = entries.map(function(pair) {
+        const tag = getTagById(pair[0]);
+        const fraction = pair[1] / totalLoggedMins;
+        const dashLen = fraction * circumference;
+        const circle = '<circle cx="110" cy="110" r="' + r + '" fill="none" stroke="' + tag.color + '" stroke-width="26" stroke-dasharray="' + dashLen + ' ' + circumference + '" stroke-dashoffset="-' + offsetAccum + '" />';
+        offsetAccum += dashLen;
+        return circle;
+      }).join('');
+
+      document.getElementById('stats-tag-breakdown').innerHTML = entries.map(function(pair) {
+        const tag = getTagById(pair[0]);
+        const mins = pair[1];
+        const pct = Math.round((mins / totalLoggedMins) * 100);
+        return '<div class="space-y-1">' +
+          '<div class="flex items-center justify-between text-xs">' +
+            '<span class="flex items-center gap-1.5 font-bold">' +
+              '<span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ' + tag.color + ';"></span>' +
+              '<span>' + escapeHtml(tag.icon) + ' [' + escapeHtml(tag.code) + '] ' + escapeHtml(tag.name) + '</span>' +
+            '</span>' +
+            '<span class="font-bold text-muted">' + formatMinsToHM(mins) + ' (' + pct + '%)</span>' +
+          '</div>' +
+          '<div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-subtle);">' +
+            '<div class="h-full rounded-full" style="width: ' + pct + '%; background-color: ' + tag.color + ';"></div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function openShareSummaryModal() {
+      const range = getStatsDateRange();
+      let totalMins = 0, plannedMins = 0;
+      const tagTotals = {};
+      Object.keys(state.dailySlotsByDate).forEach(function(d) {
+        if (d >= range.startISO && d <= range.endISO) {
+          (state.dailySlotsByDate[d] || []).forEach(function(s) {
+            plannedMins += Number(s.durationMins || 0);
+            if (s.done) {
+              const m = Number(s.loggedMins || s.durationMins || 0);
+              totalMins += m;
+              tagTotals[s.tagId] = (tagTotals[s.tagId] || 0) + m;
+            }
+          });
+        }
+      });
+
+      document.getElementById('share-exam-label').textContent = state.goal.title;
+      document.getElementById('share-streak-label').textContent = '🔥 ' + document.getElementById('streak-count').textContent + ' Streak';
+      document.getElementById('share-hours-label').textContent = formatMinsToHM(totalMins);
+      document.getElementById('share-period-label').textContent = range.label;
+      const eff = plannedMins > 0 ? Math.round((totalMins / plannedMins) * 100) : 0;
+      document.getElementById('share-eff-label').textContent = 'Efficiency: ' + eff + '%';
+
+      const lines = Object.entries(tagTotals).sort(function(a, b) { return b[1] - a[1]; }).map(function(pair) {
+        const t = getTagById(pair[0]);
+        return '<div class="flex justify-between"><span>' + escapeHtml(t.icon) + ' ' + escapeHtml(t.name) + '</span><strong>' + formatMinsToHM(pair[1]) + '</strong></div>';
+      });
+      document.getElementById('share-tags-summary').innerHTML = lines.length ? lines.join('') : '<div>No study sessions logged yet.</div>';
+      document.getElementById('share-modal').classList.remove('hidden');
+    }
+
+    function closeShareSummaryModal() { document.getElementById('share-modal').classList.add('hidden'); }
+
+    function copyShareSummaryText() {
+      const title = document.getElementById('share-exam-label').textContent;
+      const hrs = document.getElementById('share-hours-label').textContent;
+      const period = document.getElementById('share-period-label').textContent;
+      const streak = document.getElementById('share-streak-label').textContent;
+      const text = '📚 ' + title + ' — Study Log (' + period + ')\n⏱️ Total Study: ' + hrs + ' | ' + streak + '\nTracked via The Planner';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text);
+      }
+      showToast('Summary copied to clipboard!');
+    }
+
+    // 5B. Mock Test Score & Trend Graph (From Old App)
+    function addMockScore() {
+      const name = document.getElementById('mock-name-input').value.trim() || ('Mock #' + (state.mocks.length + 1));
+      const scored = parseFloat(document.getElementById('mock-scored-input').value);
+      const total = parseFloat(document.getElementById('mock-total-input').value) || 100;
+      if (isNaN(scored) || total <= 0) {
+        showToast('Enter valid marks');
+        return;
+      }
+      const pct = Math.min(100, Math.max(0, Math.round((scored / total) * 100)));
+      state.mocks.push({ id: Date.now(), name: name, scored: scored, total: total, pct: pct, date: getTodayISO() });
+      document.getElementById('mock-name-input').value = '';
+      document.getElementById('mock-scored-input').value = '';
+      saveState();
+      renderMockGraph();
+      showToast('Mock score added to graph!');
+    }
+
+    function deleteMockScore(id) {
+      state.mocks = state.mocks.filter(function(m) { return m.id !== id; });
+      saveState();
+      renderMockGraph();
+    }
+
+    function renderMockGraph() {
+      const container = document.getElementById('mock-graph-container');
+      const avgBadge = document.getElementById('mock-avg-badge');
+      const historyList = document.getElementById('mock-history-list');
+      const recent = state.mocks.slice(-10);
+
+      if (recent.length === 0) {
+        avgBadge.textContent = 'Avg: 0%';
+        container.innerHTML = '<div class="w-full text-center text-xs my-auto font-medium text-muted">Log your mock scores below to see your progress graph</div>';
+        historyList.innerHTML = '';
+        return;
+      }
+
+      const avg = Math.round(recent.reduce(function(a, b) { return a + b.pct; }, 0) / recent.length);
+      avgBadge.textContent = 'Avg: ' + avg + '%';
+
+      container.innerHTML = recent.map(function(m) {
+        return '<div class="flex-1 flex flex-col items-center justify-end h-full">' +
+          '<span class="text-[9px] font-extrabold mb-1 accent-text">' + m.pct + '%</span>' +
+          '<div class="w-full max-w-[24px] rounded-t-md transition-all duration-300" style="height: ' + Math.max(10, m.pct) + '%; background-color: var(--accent);"></div>' +
+          '<span class="text-[9px] font-bold mt-1 truncate max-w-[38px] text-muted">' + escapeHtml(m.name) + '</span>' +
+        '</div>';
+      }).join('');
+
+      historyList.innerHTML = state.mocks.slice().reverse().map(function(m) {
+        return '<div class="p-2 rounded-xl subtle-surface flex items-center justify-between text-xs">' +
+          '<span><strong>' + escapeHtml(m.name) + '</strong> • ' + m.scored + '/' + m.total + ' (' + m.pct + '%)</span>' +
+          '<button type="button" onclick="deleteMockScore(' + m.id + ')" class="text-muted hover:text-red-500 px-1.5">✕</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    // 5C. Pomodoro Timer
+    let pomoTotalSecs = 1500, pomoSecsLeft = 1500, pomoRunning = false, pomoInterval = null;
+    function setPomodoroMode(mins) {
+      clearInterval(pomoInterval); pomoRunning = false;
+      pomoTotalSecs = mins * 60; pomoSecsLeft = pomoTotalSecs;
+      document.getElementById('pomo-start-btn').textContent = 'Start Session';
+      document.getElementById('pomo-status-label').textContent = mins === 10 ? 'Break' : 'Ready';
+      [25, 50, 10].forEach(function(m) {
+        const btn = document.getElementById('pomo-mode-' + m);
+        btn.className = m === mins ? 'px-3 py-1.5 rounded-xl text-xs font-bold accent-soft-bg' : 'px-3 py-1.5 rounded-xl text-xs font-bold subtle-surface text-muted';
+      });
+      updatePomodoroDisplay();
+    }
+
+    function togglePomodoro() {
+      if (pomoRunning) {
+        clearInterval(pomoInterval); pomoRunning = false;
+        document.getElementById('pomo-start-btn').textContent = 'Resume';
+        document.getElementById('pomo-status-label').textContent = 'Paused';
+      } else {
+        pomoRunning = true;
+        document.getElementById('pomo-start-btn').textContent = 'Pause';
+        document.getElementById('pomo-status-label').textContent = 'Focusing...';
+        pomoInterval = setInterval(function() {
+          if (pomoSecsLeft > 0) { pomoSecsLeft--; updatePomodoroDisplay(); }
+          else {
+            clearInterval(pomoInterval); pomoRunning = false;
+            document.getElementById('pomo-start-btn').textContent = 'Start Session';
+            document.getElementById('pomo-status-label').textContent = 'Completed!';
+            const today = getTodayISO();
+            if (state.pomoCompletedDate !== today) { state.pomoCompletedDate = today; state.pomoCompletedCount = 0; }
+            state.pomoCompletedCount++;
+            saveState(); updatePomodoroCounter();
+            showToast('Focus session complete!');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetPomodoro() {
+      clearInterval(pomoInterval); pomoRunning = false; pomoSecsLeft = pomoTotalSecs;
+      document.getElementById('pomo-start-btn').textContent = 'Start Session';
+      document.getElementById('pomo-status-label').textContent = 'Ready';
+      updatePomodoroDisplay();
+    }
+
+    function updatePomodoroDisplay() {
+      const m = Math.floor(pomoSecsLeft / 60), s = pomoSecsLeft % 60;
+      document.getElementById('pomo-time-text').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      const offset = 326.72 - (pomoSecsLeft / pomoTotalSecs) * 326.72;
+      document.getElementById('pomo-ring').style.strokeDashoffset = offset;
+    }
+
+    function updatePomodoroCounter() {
+      const today = getTodayISO();
+      if (state.pomoCompletedDate !== today) { state.pomoCompletedDate = today; state.pomoCompletedCount = 0; }
+      document.getElementById('pomo-completed-today').textContent = state.pomoCompletedCount;
+    }
+
+    // 5D. Mistake Notes & Tomorrow + Send to Slots
+    function addMistakeNote() {
+      const subject = document.getElementById('mistake-subject-input').value;
+      const text = document.getElementById('mistake-note-input').value.trim();
+      if (!text) return;
+      state.mistakes.unshift({ id: Date.now(), subject: subject, text: text, date: formatDisplayDate(getTodayISO()) });
+      document.getElementById('mistake-note-input').value = '';
+      saveState(); renderMistakes(); showToast('Added to revision bank!');
+    }
+
+    function renderMistakes() {
+      const sel = document.getElementById('mistake-subject-input');
+      sel.innerHTML = state.tags.map(function(t) {
+        return '<option value="' + escapeHtml(t.name) + '">' + escapeHtml(t.icon) + ' ' + escapeHtml(t.name) + '</option>';
+      }).join('');
+      const list = document.getElementById('mistakes-list');
+      if (state.mistakes.length === 0) {
+        list.innerHTML = '<p class="text-xs text-muted text-center py-4">No mistake notes yet.</p>';
+        return;
+      }
+      list.innerHTML = state.mistakes.map(function(m) {
+        return '<div class="card-surface rounded-xl p-3 flex items-start justify-between gap-2">' +
+          '<div>' +
+            '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full accent-soft-bg">' + escapeHtml(m.subject) + '</span>' +
+            '<p class="text-xs font-semibold mt-1.5 leading-relaxed">' + escapeHtml(m.text) + '</p>' +
+          '</div>' +
+          '<button type="button" onclick="deleteMistake(' + m.id + ')" class="text-xs text-muted hover:text-red-500 px-1">✕</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    function deleteMistake(id) {
+      state.mistakes = state.mistakes.filter(function(m) { return m.id !== id; });
+      saveState(); renderMistakes();
+    }
+
+    function loadTomorrowTasks() {
+      [0, 1, 2].forEach(function(i) {
+        document.getElementById('tmrw-' + (i + 1)).value = state.tomorrowTasks[i] || '';
+      });
+    }
+
+    function saveTomorrowTasks() {
+      state.tomorrowTasks = [1, 2, 3].map(function(i) {
+        return document.getElementById('tmrw-' + i).value;
+      });
+      saveState();
+    }
+
+    function pushTomorrowToSlots() {
+      saveTomorrowTasks();
+      const valid = state.tomorrowTasks.map(function(t) { return t.trim(); }).filter(Boolean);
+      if (valid.length === 0) {
+        showToast('Enter at least 1 priority for tomorrow first');
+        return;
+      }
+      const tomorrowISO = addDaysISO(getTodayISO(), 1);
+      const slots = getSlotsForDate(tomorrowISO);
+      const defaultTimes = ['08:00', '11:00', '16:00'];
+      const defaultTag = state.tags[0] ? state.tags[0].id : 'ib-ca';
+
+      valid.forEach(function(taskTitle, idx) {
+        slots.push({
+          id: Date.now() + idx,
+          tagId: defaultTag,
+          title: taskTitle,
+          startTime: defaultTimes[idx] || '19:00',
+          durationMins: 60,
+          mode: 'Concept Study',
+          done: false,
+          loggedMins: 0
+        });
+      });
+
+      state.selectedDailyDate = tomorrowISO;
+      saveState();
+      showToast('Pushed ' + valid.length + ' blocks to tomorrow\'s timeline!');
+    }
+
+    // ==================== TAB 6: SETTINGS + EXAM SWITCH + CUSTOM TAGS ====================
+    function renderSettings() {
+      document.getElementById('set-exam-type').value = state.goal.examType || 'IB_ACIO';
+      document.getElementById('set-goal-title').value = state.goal.title;
+      document.getElementById('set-start-date').value = state.goal.startDate;
+      document.getElementById('set-target-date').value = state.goal.targetDate;
+
+      const listEl = document.getElementById('settings-tags-list');
+      listEl.innerHTML = state.tags.map(function(t) {
+        return '<div class="p-2.5 rounded-xl subtle-surface flex items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<span class="w-8 h-8 rounded-xl flex items-center justify-center text-white text-sm font-bold shrink-0" style="background-color: ' + t.color + ';">' + escapeHtml(t.icon) + '</span>' +
+            '<div class="min-w-0">' +
+              '<div class="flex items-center gap-1.5">' +
+                '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded text-white" style="background-color: ' + t.color + ';">' + escapeHtml(t.code) + '</span>' +
+                '<span class="text-xs font-bold truncate">' + escapeHtml(t.name) + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<button type="button" onclick="openTagEditorModal(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[11px] font-bold card-surface">Edit</button>' +
+            '<button type="button" onclick="deleteCustomTag(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[11px] font-bold text-red-500 card-surface" title="Delete Tag">🗑️</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function handleExamModeChange(examKey) {
+      const examObj = getExamObj(examKey);
+      document.getElementById('set-goal-title').value = examObj.name;
+      state.goal.examType = examKey;
+      state.goal.title = examObj.name;
+      state.syllabusExam = examKey;
+      state.tags = JSON.parse(JSON.stringify(examObj.tags));
+      saveState();
+
+      renderSettings();
+      updateHeader();
+      renderBlocks();
+      renderPracticeExamPrompts();
+      switchPracticeSub(examObj.defaultPractice || 'mains');
+      showToast('Switched to ' + examObj.name + '!');
+    }
+
+    function saveGoalSettings() {
+      const examType = document.getElementById('set-exam-type').value;
+      const title = document.getElementById('set-goal-title').value.trim();
+      const startDate = document.getElementById('set-start-date').value;
+      const targetDate = document.getElementById('set-target-date').value;
+      if (!title || !startDate || !targetDate) { showToast('Fill all fields'); return; }
+      if (targetDate < startDate) { showToast('Target date must be after start date'); return; }
+
+      state.goal = { examType: examType, title: title, startDate: startDate, targetDate: targetDate };
+      state.syllabusExam = examType;
+      saveState();
+      updateHeader();
+      renderBlocks();
+      showToast('Exam goal & settings updated!');
+    }
+
+    function openTagEditorModal(tagId) {
+      editingTagId = tagId || null;
+      if (editingTagId) {
+        const tag = state.tags.find(function(t) { return t.id === editingTagId; });
+        if (tag) {
+          document.getElementById('tag-modal-title').textContent = 'Edit Study Tag';
+          document.getElementById('tag-icon-input').value = tag.icon;
+          document.getElementById('tag-code-input').value = tag.code;
+          document.getElementById('tag-color-input').value = tag.color;
+          document.getElementById('tag-name-input').value = tag.name;
+        }
+      } else {
+        document.getElementById('tag-modal-title').textContent = 'Create Custom Study Tag';
+        document.getElementById('tag-icon-input').value = '📘';
+        document.getElementById('tag-code-input').value = '';
+        document.getElementById('tag-color-input').value = '#2563EB';
+        document.getElementById('tag-name-input').value = '';
+      }
+      document.getElementById('tag-modal').classList.remove('hidden');
+    }
+
+    function closeTagEditorModal() {
+      document.getElementById('tag-modal').classList.add('hidden');
+      editingTagId = null;
+    }
+
+    function saveCustomTag() {
+      const icon = document.getElementById('tag-icon-input').value.trim() || '📘';
+      const code = (document.getElementById('tag-code-input').value.trim() || 'TAG').toUpperCase();
+      const color = document.getElementById('tag-color-input').value || '#2563EB';
+      const name = document.getElementById('tag-name-input').value.trim();
+
+      if (!name) { showToast('Enter a subject/tag name'); return; }
+
+      if (editingTagId) {
+        const idx = state.tags.findIndex(function(t) { return t.id === editingTagId; });
+        if (idx > -1) state.tags[idx] = { ...state.tags[idx], icon: icon, code: code, color: color, name: name };
+      } else {
+        state.tags.push({ id: 'tag-' + Date.now(), icon: icon, code: code, color: color, name: name });
+      }
+      saveState();
+      closeTagEditorModal();
+      renderSettings();
+      showToast('Study tag saved!');
+    }
+
+    function deleteCustomTag(tagId) {
+      if (state.tags.length <= 1) {
+        showToast('At least 1 study tag must remain');
+        return;
+      }
+      state.tags = state.tags.filter(function(t) { return t.id !== tagId; });
+      saveState();
+      renderSettings();
+      showToast('Tag deleted');
+    }
+
+    // BACKUP & RESET
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'the-planner-backup-' + getTodayISO() + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded!');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const imported = JSON.parse(evt.target.result);
+          if (imported && imported.goal) {
+            state = { ...buildDefaultState(), ...imported };
+            saveState(); initApp(); showToast('Backup restored!');
+          } else { showToast('Invalid backup file'); }
+        } catch (err) { showToast('Error reading JSON'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      if (confirm('Erase all local data and reset The Planner to defaults?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = buildDefaultState();
+        saveState(); initApp(); showToast('Reset complete');
+      }
+    }
+
+    // ==================== INITIALIZATION ====================
+    function initApp() {
+      populateExamDropdowns();
+      applyTheme();
+      updateHeader();
+      syncLiveSessionBanner();
+      renderBlocks();
+      renderDaily();
+      renderPracticeExamPrompts();
+      switchPracticeSub(getExamObj(state.goal.examType).defaultPractice || 'mains');
+      loadRandomMainsPrompt();
+      renderSavedDrafts();
+      updateMathBestDisplay();
+      renderSyllabus();
+      switchToolsSub('stats');
+      renderMockGraph();
+      updatePomodoroCounter();
+      loadTomorrowTasks();
+      renderSettings();
+      switchTab('blocks');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
